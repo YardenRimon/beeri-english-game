@@ -213,7 +213,7 @@
       quizLocked = true;
       btnEl.classList.add("correct");
       Speech.playSuccess();
-      setTimeout(() => Speech.speakEnglish(pickedWord.en), 260);
+      setTimeout(() => Speech.speakQuizSuccess(pickedWord.en, pickedWord.he), 240);
 
       state.stars += 2;
       state.streak += 1;
@@ -227,7 +227,7 @@
 
       setTimeout(() => {
         if (activeMode === "quiz") startQuizRound();
-      }, 1250);
+      }, 2200);
     } else {
       btnEl.classList.add("wrong");
       Speech.playTryAgain();
@@ -236,7 +236,7 @@
       setTimeout(() => {
         btnEl.classList.remove("wrong");
         if (activeMode === "quiz" && currentQuizTarget) {
-          Speech.speakQuizPrompt(currentQuizTarget.en);
+          Speech.speakQuizRetry(currentQuizTarget.en);
         }
       }, 550);
     }
@@ -303,6 +303,7 @@
   modeExploreBtn.addEventListener("click", () => {
     Speech.playPop();
     setMode("explore");
+    Speech.speakHebrew("מצב הקשבה! לחצו על תמונה כדי לשמוע איך אומרים אותה באנגלית.");
   });
 
   modeQuizBtn.addEventListener("click", () => {

@@ -107,14 +107,28 @@
 
   function speakWordPair(enWord, heWord) {
     speakQueue([
-      { text: enWord, lang: "en-US", rate: 0.78 },
-      { text: heWord, lang: "he-IL", rate: 0.95 }
+      { text: `${heWord} באנגלית אומרים`, lang: "he-IL", rate: 0.96 },
+      { text: enWord, lang: "en-US", rate: 0.78 }
     ]);
   }
 
   function speakQuizPrompt(enWord) {
     speakQueue([
-      { text: "איפה", lang: "he-IL", rate: 0.98 },
+      { text: "המשימה שלך! מצא את התמונה של", lang: "he-IL", rate: 0.96 },
+      { text: enWord, lang: "en-US", rate: 0.76 }
+    ]);
+  }
+
+  function speakQuizSuccess(enWord, heWord) {
+    speakQueue([
+      { text: `כל הכבוד! זה באמת ${heWord}, באנגלית`, lang: "he-IL", rate: 0.98 },
+      { text: enWord, lang: "en-US", rate: 0.78 }
+    ]);
+  }
+
+  function speakQuizRetry(enWord) {
+    speakQueue([
+      { text: "כמעט! נסה שוב, איפה", lang: "he-IL", rate: 0.96 },
       { text: enWord, lang: "en-US", rate: 0.76 }
     ]);
   }
@@ -140,6 +154,8 @@
     speakEnglish,
     speakHebrew,
     speakWordPair,
-    speakQuizPrompt
+    speakQuizPrompt,
+    speakQuizSuccess,
+    speakQuizRetry
   };
 })();
