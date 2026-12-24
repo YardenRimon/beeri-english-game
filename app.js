@@ -589,22 +589,9 @@
       options.forEach((word) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "quiz-option phonics-option";
+        btn.className = "quiz-option";
         btn.setAttribute("aria-label", word.he);
-        btn.innerHTML = `
-          ${renderVisualWord(word)}
-          <span class="option-hint-speaker" role="button" tabindex="0" aria-label="שמע את המילה באנגלית">🔊</span>
-        `;
-
-        const hintBtn = btn.querySelector(".option-hint-speaker");
-        if (hintBtn) {
-          hintBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            Speech.playPop();
-            Speech.speakEnglish(word.en);
-          });
-        }
-
+        btn.innerHTML = renderVisualWord(word);
         btn.addEventListener("click", () => handleSinglePick(word, btn));
         quizOptionsGrid.appendChild(btn);
       });
