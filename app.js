@@ -34,6 +34,7 @@
   const continueMissionEmoji = document.getElementById("continueMissionEmoji");
   const continueMissionMeta = document.getElementById("continueMissionMeta");
   const soundToggleBtn = document.getElementById("soundToggleBtn");
+  const fullscreenBtn = document.getElementById("fullscreenBtn");
   const starsCount = document.getElementById("starsCount");
   const achievementsBtn = document.getElementById("achievementsBtn");
   const achievementsCount = document.getElementById("achievementsCount");
@@ -1039,8 +1040,64 @@
   welcomeVoiceBtn.addEventListener("click", speakCurrentHelp);
   mascotSpeakBtn.addEventListener("click", speakCurrentHelp);
 
+  function isFullscreen() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function updateFullscreenIcon() {
+    if (!fullscreenBtn) return;
+    fullscreenBtn.textContent = isFullscreen() ? "🗗" : "⛶";
+  }
+
+  function tryEnterFullscreen() {
+    if (isFullscreen()) return;
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (typeof req === "function") {
+      try {
+        const res = req.call(el);
+        if (res && typeof res.catch === "function") res.catch(() => {});
+      } catch (e) {
+        // דפדפן לא תומך במסך מלא אוטומטי
+      }
+    }
+  }
+
+  function toggleFullscreen() {
+    Speech.playPop();
+    if (isFullscreen()) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (typeof exit === "function") {
+        try {
+          const res = exit.call(document);
+          if (res && typeof res.catch === "function") res.catch(() => {});
+        } catch (e) {}
+      }
+    } else {
+      tryEnterFullscreen();
+    }
+  }
+
+  if (fullscreenBtn) {
+    fullscreenBtn.addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", () => {
+      updateFullscreenIcon();
+      if (!homeScreen.classList.contains("hidden")) {
+        requestAnimationFrame(() => drawMissionsSnakeSvg());
+      }
+    });
+    document.addEventListener("webkitfullscreenchange", () => {
+      updateFullscreenIcon();
+      if (!homeScreen.classList.contains("hidden")) {
+        requestAnimationFrame(() => drawMissionsSnakeSvg());
+      }
+    });
+    updateFullscreenIcon();
+  }
+
   continueMissionBtn.addEventListener("click", () => {
     Speech.playPop();
+    tryEnterFullscreen();
     openMission(state.currentMissionIndex, true);
   });
 
