@@ -7,16 +7,16 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="אנגלית לילדים" />
-  <meta name="description" content="הרפתקת האנגלית — משחק לימוד אנגלית בעברית לילדים בכיתה א' ללא צורך בקריאה, עם קול, תמונות ושמירת הישגים" />
+  <meta name="description" content="הרפתקת האנגלית — 10 משימות עם 10 עד 20 שלבים לכל משימה, קול ברור בעברית, בלי צורך בקריאה ועם שמירת הישגים" />
   <title>הרפתקת האנגלית</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <link rel="manifest" href="manifest.json?v=2" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="manifest" href="manifest.json?v=3" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- סרגל עליון ויזואלי: בית, כוכבים, הישגים וצליל -->
+    <!-- סרגל עליון ויזואלי -->
     <header class="top-bar">
       <div class="bar-group">
         <button id="homeBtn" class="circle-btn hidden" type="button" aria-label="חזרה הביתה">🏠</button>
@@ -31,49 +31,63 @@
 
         <button id="achievementsBtn" class="pill-stat trophy-pill" type="button" aria-label="מדף ההישגים">
           <span class="pill-icon">🏆</span>
-          <span id="achievementsCount" class="pill-value">0/6</span>
+          <span id="achievementsCount" class="pill-value">0/12</span>
         </button>
 
         <button id="soundToggleBtn" class="circle-btn" type="button" aria-label="הפעלת צליל">🔊</button>
       </div>
     </header>
 
-    <!-- מסך בית: בחירת נושא באמצעות תמונות גדולות בלבד -->
+    <!-- מסך בית: כפתור המשך משימה ענק + מפת 10 המשימות -->
     <main id="homeScreen" class="screen">
       <section class="hero-card">
         <button id="mascotSpeakBtn" class="mascot-btn" type="button" aria-label="שמע ברכה">
           <span class="mascot-face">🦉</span>
           <span class="mascot-wave">🔊</span>
         </button>
-        <div class="hero-visual-title">
-          <span class="abc-badge">ABC</span>
-          <span class="progress-badge" id="homeMasteredBadge">✨ 0/24</span>
+
+        <button id="continueMissionBtn" class="continue-mission-btn" type="button" aria-label="המשך למשימה הבאה">
+          <span class="play-icon">▶️</span>
+          <span id="continueMissionEmoji" class="continue-emoji">🦁</span>
+          <span id="continueMissionMeta" class="continue-meta">1 • 0/10</span>
+        </button>
+      </section>
+
+      <!-- מפת 10 המשימות המדורגות -->
+      <section id="missionsGrid" class="missions-grid" aria-label="מפת עשר המשימות"></section>
+    </main>
+
+    <!-- מסך משימה פעילה -->
+    <main id="missionScreen" class="screen hidden">
+      <!-- פס התקדמות שלבי המשימה (10 / 15 / 20 שלבים) -->
+      <section class="mission-banner" id="missionBanner">
+        <div class="mission-banner-top">
+          <div class="mission-id-pill">
+            <span id="activeMissionEmoji" class="mission-banner-emoji">🦁</span>
+            <span id="activeMissionNum" class="mission-banner-num">#1</span>
+            <span id="activeMissionDiff" class="mission-diff-stars">⭐</span>
+          </div>
+          <div id="stageCounterPill" class="stage-counter-pill">1 / 10</div>
+        </div>
+        <div class="stage-progress-track" aria-label="התקדמות שלבים במשימה">
+          <div id="stageProgressFill" class="stage-progress-fill" style="width: 0%"></div>
         </div>
       </section>
 
-      <section id="topicsGrid" class="topics-grid" aria-label="בחירת נושא"></section>
-    </main>
-
-    <!-- מסך פעילות לנושא נבחר: מצב גילוי קולי או משחק זיהוי -->
-    <main id="topicScreen" class="screen hidden">
-      <div class="mode-switcher" role="tablist" aria-label="בחירת מצב משחק">
-        <button id="modeExploreBtn" class="mode-btn active" type="button" aria-label="הקשב וגלה">
-          <span class="mode-icon">👂</span>
-          <span class="mode-dots">🔊</span>
-        </button>
-        <button id="modeQuizBtn" class="mode-btn" type="button" aria-label="שחק ומצא">
+      <!-- מעבר בין משחק משימה (🎯) להקשבה והיכרות עם המילים (👂) -->
+      <div class="mode-switcher" role="tablist" aria-label="מצב משימה או הקשבה">
+        <button id="modeMissionBtn" class="mode-btn active" type="button" aria-label="שחק במשימה">
           <span class="mode-icon">🎯</span>
           <span class="mode-dots">⭐</span>
         </button>
+        <button id="modeExploreBtn" class="mode-btn" type="button" aria-label="הקשב ולמד מילים">
+          <span class="mode-icon">👂</span>
+          <span class="mode-dots">🔊</span>
+        </button>
       </div>
 
-      <!-- מצב 1: הקשב וגלה — לוחצים על תמונה ושומעים באנגלית ובעברית -->
-      <section id="exploreView" class="activity-view">
-        <div id="exploreGrid" class="cards-grid"></div>
-      </section>
-
-      <!-- מצב 2: מצא את התמונה — שומעים מילה באנגלית ולוחצים על התמונה הנכונה -->
-      <section id="quizView" class="activity-view hidden">
+      <!-- מצב משימה עם מעבר אוטומטי משלב לשלב וממשימה למשימה -->
+      <section id="quizView" class="activity-view">
         <div class="quiz-prompt-box">
           <button id="quizReplayBtn" class="big-speaker-btn" type="button" aria-label="שמע שוב את המילה">
             <span class="speaker-emoji">🔊</span>
@@ -82,9 +96,27 @@
         </div>
         <div id="quizOptionsGrid" class="quiz-grid"></div>
       </section>
+
+      <!-- מצב הקשבה חופשית למילות המשימה -->
+      <section id="exploreView" class="activity-view hidden">
+        <div id="exploreGrid" class="cards-grid"></div>
+      </section>
     </main>
 
-    <!-- חלון מדף ההישגים (נשמר אוטומטית בין הפעלות) -->
+    <!-- מסך חגיגת סיום משימה ומעבר אוטומטי למשימה הבאה -->
+    <div id="missionCompleteOverlay" class="celebrate-backdrop hidden" role="status" aria-live="polite">
+      <div class="celebrate-card">
+        <div class="confetti-row">🎉🏆🎉</div>
+        <div id="celebrateEmoji" class="celebrate-emoji">🦁</div>
+        <div id="celebrateBonus" class="celebrate-bonus">+5 ⭐</div>
+        <div class="next-auto-bar">
+          <div id="nextAutoFill" class="next-auto-fill"></div>
+        </div>
+        <div id="nextMissionPreview" class="next-preview">⏭️ 🎨 #2</div>
+      </div>
+    </div>
+
+    <!-- חלון מדף ההישגים -->
     <div id="achievementsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="מדף ההישגים">
       <div class="modal-card">
         <div class="modal-header">
@@ -98,13 +130,13 @@
     <!-- הודעת הישג חדש קופצת -->
     <div id="achievementToast" class="toast hidden" role="status" aria-live="polite">
       <span id="toastEmoji" class="toast-emoji">🌟</span>
-      <span id="toastStars" class="toast-sparkle">✨🏆✨</span>
+      <span class="toast-sparkle">✨🏆✨</span>
     </div>
   </div>
 
-  <script src="data.js?v=2"></script>
-  <script src="storage.js?v=2"></script>
-  <script src="speech.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="data.js?v=3"></script>
+  <script src="storage.js?v=3"></script>
+  <script src="speech.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

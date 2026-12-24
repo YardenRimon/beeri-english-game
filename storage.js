@@ -1,16 +1,19 @@
-// שמירת התקדמות והישגים מקומיים ב-localStorage כך שגם אחרי סגירת המשחק הכל נשמר
+// שמירת התקדמות, שלבים בכל משימה והישגים מקומיים ב-localStorage (תאימות מלאה אחורה)
 (function () {
   const STORAGE_KEY = "beeri_english_progress_v1";
 
   function getDefaultState() {
     return {
-      version: 1,
+      version: 3,
       stars: 0,
       streak: 0,
       bestStreak: 0,
       discoveredWords: [],
       masteredWords: [],
-      unlockedAchievements: {}, // { [achievementId]: timestamp }
+      completedMissions: [],
+      missionStageProgress: {}, // { [missionId]: מספר השלבים שהושלמו במשימה }
+      currentMissionIndex: 0,
+      unlockedAchievements: {},
       soundEnabled: true,
       lastTopicId: "animals",
       updatedAt: Date.now()
@@ -25,8 +28,18 @@
       return {
         ...getDefaultState(),
         ...parsed,
+        version: 3,
         discoveredWords: Array.isArray(parsed.discoveredWords) ? parsed.discoveredWords : [],
         masteredWords: Array.isArray(parsed.masteredWords) ? parsed.masteredWords : [],
+        completedMissions: Array.isArray(parsed.completedMissions) ? parsed.completedMissions : [],
+        missionStageProgress:
+          parsed.missionStageProgress && typeof parsed.missionStageProgress === "object"
+            ? parsed.missionStageProgress
+            : {},
+        currentMissionIndex:
+          typeof parsed.currentMissionIndex === "number" && parsed.currentMissionIndex >= 0
+            ? parsed.currentMissionIndex
+            : 0,
         unlockedAchievements:
           parsed.unlockedAchievements && typeof parsed.unlockedAchievements === "object"
             ? parsed.unlockedAchievements

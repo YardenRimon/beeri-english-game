@@ -2,7 +2,6 @@
   --bg-top: #e0f2fe;
   --bg-bottom: #ede9fe;
   --primary: #4f46e5;
-  --primary-soft: #eef2ff;
   --card-bg: #ffffff;
   --text-dark: #1e1b4b;
   --shadow: 0 10px 26px rgba(30, 27, 75, 0.14);
@@ -28,13 +27,13 @@ html, body {
 }
 
 .app-shell {
-  max-width: 720px;
+  max-width: 760px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: 14px 16px 28px;
+  padding: 14px 16px 32px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .hidden {
@@ -113,34 +112,35 @@ html, body {
 .screen {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   flex: 1;
 }
 
 .hero-card {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6 60%, #ec4899);
+  background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #ec4899);
   border-radius: var(--radius-xl);
-  padding: 20px;
+  padding: 18px;
   color: #ffffff;
   box-shadow: var(--shadow);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  border: 4px solid rgba(255, 255, 255, 0.7);
+  gap: 14px;
+  border: 4px solid rgba(255, 255, 255, 0.78);
 }
 
 .mascot-btn {
   position: relative;
-  width: 96px;
-  height: 96px;
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
   border-radius: 50%;
   border: 4px solid #ffffff;
   background: rgba(255, 255, 255, 0.22);
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: transform 0.16s ease;
+  transition: transform 0.15s ease;
 }
 
 .mascot-btn:active {
@@ -148,7 +148,7 @@ html, body {
 }
 
 .mascot-face {
-  font-size: 56px;
+  font-size: 52px;
   line-height: 1;
 }
 
@@ -156,84 +156,219 @@ html, body {
   position: absolute;
   bottom: -6px;
   left: -6px;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: #facc15;
   border: 3px solid #ffffff;
-  font-size: 18px;
+  font-size: 16px;
   display: grid;
   place-items: center;
 }
 
-.hero-visual-title {
+.continue-mission-btn {
+  flex: 1;
+  height: 88px;
+  border-radius: 999px;
+  border: 4px solid #ffffff;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(22, 163, 74, 0.4);
+  cursor: pointer;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 18px;
+  transition: transform 0.15s ease;
+  animation: pulseSoft 2.2s infinite;
 }
 
-.abc-badge {
+.continue-mission-btn:active {
+  transform: scale(0.95);
+}
+
+.play-icon {
+  font-size: 34px;
+}
+
+.continue-emoji {
   font-size: 46px;
+  line-height: 1;
+}
+
+.continue-meta {
+  font-size: 22px;
   font-weight: 900;
-  letter-spacing: 5px;
-  text-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  background: rgba(255, 255, 255, 0.22);
+  padding: 6px 14px;
+  border-radius: 999px;
   direction: ltr;
 }
 
-.progress-badge {
-  background: rgba(255, 255, 255, 0.24);
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 20px;
-  font-weight: 800;
-}
-
-/* רשת נושאים */
-.topics-grid {
+/* מפת 10 המשימות */
+.missions-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  gap: 14px;
 }
 
-.topic-card {
+.mission-card {
   position: relative;
   border: 4px solid #ffffff;
   border-radius: var(--radius-xl);
-  padding: 24px 16px 18px;
+  padding: 18px 14px 16px;
   box-shadow: var(--shadow);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.topic-card:active {
+.mission-card:active {
   transform: scale(0.95);
-  box-shadow: var(--shadow-pressed);
 }
 
-.topic-emoji {
-  font-size: 74px;
+.mission-card.current {
+  border-color: #22c55e;
+  box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.28), var(--shadow);
+}
+
+.mission-card.completed {
+  border-color: #facc15;
+}
+
+.mission-num-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  border: 2px solid #ffffff;
+}
+
+.mission-state-icon {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 24px;
+}
+
+.mission-emoji {
+  font-size: 66px;
   line-height: 1;
+  margin-top: 8px;
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.12));
 }
 
-.topic-stars-bar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: rgba(255, 255, 255, 0.85);
-  padding: 6px 12px;
+.mission-mini-bar {
+  width: 100%;
+  height: 12px;
   border-radius: 999px;
-  font-size: 18px;
-  font-weight: 900;
-  color: #92400e;
+  background: rgba(255, 255, 255, 0.72);
+  overflow: hidden;
+  border: 2px solid #ffffff;
 }
 
-/* בורר מצב משחק */
+.mission-mini-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22c55e, #facc15);
+  transition: width 0.3s ease;
+}
+
+.mission-stage-chip {
+  background: rgba(255, 255, 255, 0.88);
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 900;
+  color: #1e1b4b;
+  direction: ltr;
+}
+
+/* כותרת משימה פעילה ופס שלבים */
+.mission-banner {
+  border: 4px solid #ffffff;
+  border-radius: var(--radius-xl);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mission-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mission-id-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.mission-banner-emoji {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.mission-banner-num {
+  font-size: 22px;
+  font-weight: 900;
+  color: #4f46e5;
+  direction: ltr;
+}
+
+.mission-diff-stars {
+  font-size: 15px;
+  letter-spacing: -2px;
+}
+
+.stage-counter-pill {
+  background: #4f46e5;
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 3px solid #ffffff;
+  font-size: 22px;
+  font-weight: 900;
+  direction: ltr;
+}
+
+.stage-progress-track {
+  width: 100%;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 3px solid #ffffff;
+  overflow: hidden;
+}
+
+.stage-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #22c55e, #facc15);
+  transition: width 0.35s ease;
+}
+
+/* בורר מצב */
 .mode-switcher {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -241,17 +376,17 @@ html, body {
 }
 
 .mode-btn {
-  height: 76px;
+  height: 68px;
   border-radius: var(--radius-lg);
   border: 4px solid #ffffff;
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.8);
   box-shadow: var(--shadow);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  font-size: 34px;
+  font-size: 32px;
   transition: transform 0.14s ease, background 0.2s ease;
 }
 
@@ -264,11 +399,87 @@ html, body {
   transform: scale(0.95);
 }
 
+/* משחק משימה */
+.quiz-prompt-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 4px 0 12px;
+}
+
+.big-speaker-btn {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  border: 5px solid #ffffff;
+  background: linear-gradient(135deg, #38bdf8, #4f46e5);
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.36);
+  font-size: 52px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  animation: pulseSoft 2s infinite;
+}
+
+.big-speaker-btn:active {
+  transform: scale(0.92);
+}
+
+.streak-chip {
+  background: linear-gradient(135deg, #fb923c, #ef4444);
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 3px solid #ffffff;
+  font-size: 24px;
+  font-weight: 900;
+  box-shadow: var(--shadow);
+}
+
+.quiz-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.quiz-grid.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.quiz-option {
+  border: 5px solid #ffffff;
+  border-radius: var(--radius-xl);
+  background: #ffffff;
+  box-shadow: var(--shadow);
+  min-height: 155px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.quiz-option:active {
+  transform: scale(0.94);
+}
+
+.quiz-option.correct {
+  border-color: #22c55e;
+  background: #dcfce7;
+  animation: popCelebrate 0.42s ease;
+}
+
+.quiz-option.wrong {
+  border-color: #f97316;
+  background: #ffedd5;
+  animation: gentleShake 0.36s ease;
+}
+
 /* מצב גילוי קולי */
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  gap: 14px;
 }
 
 .word-card {
@@ -277,14 +488,13 @@ html, body {
   border-radius: var(--radius-xl);
   background: #ffffff;
   box-shadow: var(--shadow);
-  padding: 22px 14px;
-  min-height: 165px;
+  padding: 20px 14px;
+  min-height: 155px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   transition: transform 0.15s ease;
 }
 
@@ -299,13 +509,17 @@ html, body {
 }
 
 .word-emoji {
-  font-size: 74px;
+  font-size: 70px;
   line-height: 1;
 }
 
+.quiz-grid.cols-3 .word-emoji {
+  font-size: 56px;
+}
+
 .color-swatch {
-  width: 82px;
-  height: 82px;
+  width: 78px;
+  height: 78px;
   border-radius: 50%;
   border: 5px solid #ffffff;
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
@@ -331,76 +545,76 @@ html, body {
   place-items: center;
 }
 
-/* מצב משחק זיהוי קולי */
-.quiz-prompt-box {
+/* מסך חגיגת מעבר אוטומטי למשימה הבאה */
+.celebrate-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 27, 75, 0.62);
+  backdrop-filter: blur(5px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 70;
+}
+
+.celebrate-card {
+  width: 100%;
+  max-width: 420px;
+  background: linear-gradient(160deg, #fef08a, #fde047 50%, #fb923c);
+  border: 6px solid #ffffff;
+  border-radius: 36px;
+  padding: 28px 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 6px 0 14px;
+  gap: 14px;
+  animation: popCelebrate 0.45s ease;
 }
 
-.big-speaker-btn {
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  border: 5px solid #ffffff;
-  background: linear-gradient(135deg, #38bdf8, #4f46e5);
-  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.36);
-  font-size: 54px;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  animation: pulseSoft 2s infinite;
+.confetti-row {
+  font-size: 46px;
 }
 
-.big-speaker-btn:active {
-  transform: scale(0.92);
+.celebrate-emoji {
+  font-size: 88px;
+  line-height: 1;
 }
 
-.streak-chip {
-  background: linear-gradient(135deg, #fb923c, #ef4444);
-  color: #ffffff;
-  padding: 10px 16px;
-  border-radius: 999px;
-  border: 3px solid #ffffff;
-  font-size: 24px;
+.celebrate-bonus {
+  font-size: 34px;
   font-weight: 900;
-  box-shadow: var(--shadow);
+  color: #7c2d12;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 6px 22px;
+  border-radius: 999px;
+  direction: ltr;
 }
 
-.quiz-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+.next-auto-bar {
+  width: 100%;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 3px solid #ffffff;
+  overflow: hidden;
 }
 
-.quiz-option {
-  border: 5px solid #ffffff;
-  border-radius: var(--radius-xl);
+.next-auto-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #22c55e, #4f46e5);
+  transition: width 2.8s linear;
+}
+
+.next-preview {
+  font-size: 28px;
+  font-weight: 900;
+  color: #1e1b4b;
   background: #ffffff;
-  box-shadow: var(--shadow);
-  min-height: 170px;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
-}
-
-.quiz-option:active {
-  transform: scale(0.94);
-}
-
-.quiz-option.correct {
-  border-color: #22c55e;
-  background: #dcfce7;
-  animation: popCelebrate 0.42s ease;
-}
-
-.quiz-option.wrong {
-  border-color: #f97316;
-  background: #ffedd5;
-  animation: gentleShake 0.36s ease;
+  padding: 8px 20px;
+  border-radius: 999px;
+  direction: ltr;
 }
 
 /* מדף הישגים */
@@ -412,12 +626,14 @@ html, body {
   display: grid;
   place-items: center;
   padding: 18px;
-  z-index: 50;
+  z-index: 60;
 }
 
 .modal-card {
   width: 100%;
-  max-width: 560px;
+  max-width: 580px;
+  max-height: 86dvh;
+  overflow-y: auto;
   background: linear-gradient(180deg, #ffffff, #f5f3ff);
   border-radius: var(--radius-xl);
   border: 4px solid #ffffff;
@@ -447,7 +663,7 @@ html, body {
 .ach-card {
   border: 3px solid #e2e8f0;
   border-radius: var(--radius-lg);
-  padding: 16px 8px;
+  padding: 14px 8px;
   background: #f8fafc;
   display: flex;
   flex-direction: column;
@@ -472,7 +688,7 @@ html, body {
 }
 
 .ach-emoji {
-  font-size: 48px;
+  font-size: 46px;
   line-height: 1;
 }
 
@@ -508,12 +724,12 @@ html, body {
 
 @keyframes pulseSoft {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.06); }
+  50% { transform: scale(1.05); }
 }
 
 @keyframes popCelebrate {
   0% { transform: scale(0.86); }
-  55% { transform: scale(1.08); }
+  55% { transform: scale(1.07); }
   100% { transform: scale(1); }
 }
 
@@ -523,7 +739,8 @@ html, body {
   75% { transform: translateX(8px); }
 }
 
-@media (max-width: 420px) {
-  .topic-emoji, .word-emoji { font-size: 62px; }
+@media (max-width: 460px) {
+  .mission-emoji, .word-emoji { font-size: 56px; }
+  .quiz-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
   .achievements-grid { grid-template-columns: repeat(2, 1fr); }
 }

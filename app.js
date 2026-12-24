@@ -1,43 +1,83 @@
-// בקר המשחק הראשי — מותאם לילדי כיתה א' ללא צורך בקריאה, עם שמירה מתמשכת של הישגים
+// בקר 10 המשימות המדורגות (10 / 15 / 20 שלבים), מעבר אוטומטי למשימה הבאה ושמירה מלאה
 (function () {
-  const { topics, achievements } = window.GAME_DATA;
+  const { topics, missions, achievements } = window.GAME_DATA;
   const Storage = window.GameStorage;
   const Speech = window.GameSpeech;
 
   let state = Storage.loadState();
-  let activeTopic = topics.find((t) => t.id === state.lastTopicId) || topics[0];
-  let activeMode = "explore"; // "explore" | "quiz"
+  if (state.currentMissionIndex >= missions.length) {
+    state.currentMissionIndex = 0;
+  }
+
+  let activeMissionIdx = state.currentMissionIndex;
+  let activeMode = "mission"; // "mission" | "explore"
+  let currentStageIndex = 0; // 0 .. totalStages - 1
   let currentQuizTarget = null;
   let quizLocked = false;
   let toastTimer = null;
+  let nextMissionTimer = null;
 
   // אלמנטים בדף
   const homeScreen = document.getElementById("homeScreen");
-  const topicScreen = document.getElementById("topicScreen");
+  const missionScreen = document.getElementById("missionScreen");
   const homeBtn = document.getElementById("homeBtn");
   const welcomeVoiceBtn = document.getElementById("welcomeVoiceBtn");
   const mascotSpeakBtn = document.getElementById("mascotSpeakBtn");
+  const continueMissionBtn = document.getElementById("continueMissionBtn");
+  const continueMissionEmoji = document.getElementById("continueMissionEmoji");
+  const continueMissionMeta = document.getElementById("continueMissionMeta");
   const soundToggleBtn = document.getElementById("soundToggleBtn");
   const starsCount = document.getElementById("starsCount");
   const achievementsBtn = document.getElementById("achievementsBtn");
   const achievementsCount = document.getElementById("achievementsCount");
-  const homeMasteredBadge = document.getElementById("homeMasteredBadge");
-  const topicsGrid = document.getElementById("topicsGrid");
+  const missionsGrid = document.getElementById("missionsGrid");
 
+  const missionBanner = document.getElementById("missionBanner");
+  const activeMissionEmoji = document.getElementById("activeMissionEmoji");
+  const activeMissionNum = document.getElementById("activeMissionNum");
+  const activeMissionDiff = document.getElementById("activeMissionDiff");
+  const stageCounterPill = document.getElementById("stageCounterPill");
+  const stageProgressFill = document.getElementById("stageProgressFill");
+
+  const modeMissionBtn = document.getElementById("modeMissionBtn");
   const modeExploreBtn = document.getElementById("modeExploreBtn");
-  const modeQuizBtn = document.getElementById("modeQuizBtn");
-  const exploreView = document.getElementById("exploreView");
   const quizView = document.getElementById("quizView");
+  const exploreView = document.getElementById("exploreView");
   const exploreGrid = document.getElementById("exploreGrid");
   const quizReplayBtn = document.getElementById("quizReplayBtn");
   const quizStreakBadge = document.getElementById("quizStreakBadge");
   const quizOptionsGrid = document.getElementById("quizOptionsGrid");
+
+  const missionCompleteOverlay = document.getElementById("missionCompleteOverlay");
+  const celebrateEmoji = document.getElementById("celebrateEmoji");
+  const celebrateBonus = document.getElementById("celebrateBonus");
+  const nextAutoFill = document.getElementById("nextAutoFill");
+  const nextMissionPreview = document.getElementById("nextMissionPreview");
 
   const achievementsModal = document.getElementById("achievementsModal");
   const closeAchievementsBtn = document.getElementById("closeAchievementsBtn");
   const achievementsGrid = document.getElementById("achievementsGrid");
   const achievementToast = document.getElementById("achievementToast");
   const toastEmoji = document.getElementById("toastEmoji");
+
+  function getActiveMission() {
+    return missions[activeMissionIdx] || missions[0];
+  }
+
+  function getTopicForMission(mission) {
+    return topics.find((t) => t.id === mission.topicId) || topics[0];
+  }
+
+  function getSavedStages(mission) {
+    const val = state.missionStageProgress[mission.id];
+    if (typeof val === "number" && val >= 0) {
+      return Math.min(val, mission.totalStages);
+    }
+    if (state.completedMissions.includes(mission.id)) {
+      return mission.totalStages;
+    }
+    return 0;
+  }
 
   function persist() {
     Storage.saveState(state);
@@ -50,7 +90,6 @@
 
   function celebrateAchievement(ach) {
     Speech.playTrophy();
-    setTimeout(() => Speech.speakHebrew(ach.spokenHe), 350);
     toastEmoji.textContent = ach.emoji;
     achievementToast.classList.remove("hidden");
     clearTimeout(toastTimer);
@@ -63,9 +102,12 @@
     starsCount.textContent = String(state.stars);
     const unlockedCount = Object.keys(state.unlockedAchievements).length;
     achievementsCount.textContent = `${unlockedCount}/${achievements.length}`;
-    const totalWords = topics.reduce((sum, t) => sum + t.words.length, 0);
-    homeMasteredBadge.textContent = `✨ ${state.masteredWords.length}/${totalWords}`;
     soundToggleBtn.textContent = state.soundEnabled ? "🔊" : "🔇";
+
+    const currentM = missions[state.currentMissionIndex] || missions[0];
+    const doneStages = getSavedStages(currentM);
+    continueMissionEmoji.textContent = currentM.emoji;
+    continueMissionMeta.textContent = `#${currentM.number} • ${doneStages}/${currentM.totalStages}`;
 
     if (state.streak >= 2) {
       quizStreakBadge.textContent = `🔥 ${state.streak}`;
@@ -83,60 +125,102 @@
   }
 
   function renderHome() {
+    clearTimeout(nextMissionTimer);
+    missionCompleteOverlay.classList.add("hidden");
     homeScreen.classList.remove("hidden");
-    topicScreen.classList.add("hidden");
+    missionScreen.classList.add("hidden");
     homeBtn.classList.add("hidden");
-    topicsGrid.innerHTML = "";
+    updateHud();
 
-    topics.forEach((topic) => {
-      const masteredInTopic = topic.words.filter((w) => state.masteredWords.includes(w.id)).length;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "topic-card";
-      btn.style.background = topic.bg;
-      btn.setAttribute("aria-label", topic.he);
-      btn.innerHTML = `
-        <span class="topic-emoji" aria-hidden="true">${topic.emoji}</span>
-        <span class="topic-stars-bar">⭐ ${masteredInTopic}/${topic.words.length}</span>
+    missionsGrid.innerHTML = "";
+    missions.forEach((mission, idx) => {
+      const doneStages = getSavedStages(mission);
+      const isCompleted = state.completedMissions.includes(mission.id);
+      const isCurrent = idx === state.currentMissionIndex;
+      const pct = Math.round((doneStages / mission.totalStages) * 100);
+
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `mission-card ${isCurrent ? "current" : ""} ${isCompleted ? "completed" : ""}`;
+      card.style.background = mission.bg;
+      card.setAttribute("aria-label", `משימה ${mission.number}: ${mission.he}`);
+      card.innerHTML = `
+        <span class="mission-num-badge">${mission.number}</span>
+        <span class="mission-state-icon" aria-hidden="true">${isCompleted ? "✅" : isCurrent ? "▶️" : "⭐".repeat(Math.min(3, Math.ceil(mission.difficulty / 2)))}</span>
+        <span class="mission-emoji" aria-hidden="true">${mission.emoji}</span>
+        <div class="mission-mini-bar">
+          <div class="mission-mini-fill" style="width:${pct}%"></div>
+        </div>
+        <span class="mission-stage-chip">${doneStages}/${mission.totalStages}</span>
       `;
-      btn.addEventListener("click", () => {
+      card.addEventListener("click", () => {
         Speech.playPop();
-        openTopic(topic.id);
+        openMission(idx, true);
       });
-      topicsGrid.appendChild(btn);
+      missionsGrid.appendChild(card);
     });
   }
 
-  function openTopic(topicId) {
-    activeTopic = topics.find((t) => t.id === topicId) || topics[0];
-    state.lastTopicId = activeTopic.id;
+  function updateMissionBanner() {
+    const mission = getActiveMission();
+    missionBanner.style.background = mission.bg;
+    activeMissionEmoji.textContent = mission.emoji;
+    activeMissionNum.textContent = `#${mission.number}`;
+    activeMissionDiff.textContent = "⭐".repeat(mission.difficulty);
+
+    const shownStage = Math.min(currentStageIndex + 1, mission.totalStages);
+    stageCounterPill.textContent = `${shownStage} / ${mission.totalStages}`;
+    const pct = Math.round((currentStageIndex / mission.totalStages) * 100);
+    stageProgressFill.style.width = `${pct}%`;
+  }
+
+  function openMission(idx, announceIntro = true) {
+    clearTimeout(nextMissionTimer);
+    missionCompleteOverlay.classList.add("hidden");
+
+    activeMissionIdx = idx % missions.length;
+    const mission = getActiveMission();
+    state.currentMissionIndex = activeMissionIdx;
+    state.lastTopicId = mission.topicId;
+
+    // ממשיך מהשלב האחרון שהשחקן הגיע אליו (ואם המשימה כבר הושלמה — מתחיל מ-0 לאימון חוזר)
+    const saved = getSavedStages(mission);
+    currentStageIndex = saved >= mission.totalStages ? 0 : saved;
     Storage.saveState(state);
 
     homeScreen.classList.add("hidden");
-    topicScreen.classList.remove("hidden");
+    missionScreen.classList.remove("hidden");
     homeBtn.classList.remove("hidden");
 
-    setMode("explore");
-    Speech.speakHebrew(`בואו נלמד ${activeTopic.he}! לחצו על תמונה כדי לשמוע באנגלית`);
+    activeMode = "mission";
+    modeMissionBtn.classList.add("active");
+    modeExploreBtn.classList.remove("active");
+    quizView.classList.remove("hidden");
+    exploreView.classList.add("hidden");
+
+    updateMissionBanner();
+    startStage(announceIntro);
   }
 
   function setMode(mode) {
     activeMode = mode;
+    modeMissionBtn.classList.toggle("active", mode === "mission");
     modeExploreBtn.classList.toggle("active", mode === "explore");
-    modeQuizBtn.classList.toggle("active", mode === "quiz");
+    quizView.classList.toggle("hidden", mode !== "mission");
     exploreView.classList.toggle("hidden", mode !== "explore");
-    quizView.classList.toggle("hidden", mode !== "quiz");
 
     if (mode === "explore") {
       renderExplore();
+      Speech.speakHebrew("מצב הקשבה! לחץ על כל תמונה כדי לשמוע איך אומרים אותה באנגלית.");
     } else {
-      startQuizRound();
+      startStage(false);
     }
   }
 
   function renderExplore() {
+    const topic = getTopicForMission(getActiveMission());
     exploreGrid.innerHTML = "";
-    activeTopic.words.forEach((word) => {
+    topic.words.forEach((word) => {
       const isMastered = state.masteredWords.includes(word.id);
       const isDiscovered = state.discoveredWords.includes(word.id);
 
@@ -154,7 +238,7 @@
         Speech.playPop();
         Speech.speakWordPair(word.en, word.he);
         card.classList.add("speaking");
-        setTimeout(() => card.classList.remove("speaking"), 900);
+        setTimeout(() => card.classList.remove("speaking"), 950);
 
         if (!state.discoveredWords.includes(word.id)) {
           state.discoveredWords.push(word.id);
@@ -178,16 +262,56 @@
     return copy;
   }
 
-  function startQuizRound() {
+  // מחשב כמה תמונות להציג בשלב — עולה בהדרגה ככל שמתקדמים במשימה ובמשימות הבאות
+  function getOptionCountForStage(mission, stageIdx) {
+    const [minOpt, maxOpt] = mission.optionRange || [3, 4];
+    const progressRatio = stageIdx / Math.max(1, mission.totalStages - 1);
+    if (progressRatio < 0.45) return minOpt;
+    return maxOpt;
+  }
+
+  function getWordPoolForMission(mission) {
+    const topic = getTopicForMission(mission);
+    if (mission.number === 10) {
+      // משימת האלופים מערבבת מילים מכל העולמות הקודמים
+      const all = [];
+      const seen = new Set();
+      topics.forEach((t) => {
+        t.words.forEach((w) => {
+          if (!seen.has(w.id)) {
+            seen.add(w.id);
+            all.push(w);
+          }
+        });
+      });
+      return all;
+    }
+    // משלבים מ-10 והלאה במשימות מתקדמות: לפעמים מוסיפים גם מילה לחיזוק מהמשימה הקודמת
+    if (mission.number >= 5 && currentStageIndex >= 6 && currentStageIndex % 4 === 0) {
+      const prevTopic = topics[mission.number - 2];
+      if (prevTopic) {
+        return [...topic.words, ...prevTopic.words.slice(0, 3)];
+      }
+    }
+    return topic.words;
+  }
+
+  function startStage(announceIntro) {
     quizLocked = false;
-    const pool = activeTopic.words;
+    const mission = getActiveMission();
+    updateMissionBanner();
+
+    const pool = getWordPoolForMission(mission);
     const candidates = pool.filter((w) => !currentQuizTarget || w.id !== currentQuizTarget.id);
     currentQuizTarget = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
 
-    const distractors = shuffle(pool.filter((w) => w.id !== currentQuizTarget.id)).slice(0, 3);
+    const optionCount = Math.min(getOptionCountForStage(mission, currentStageIndex), pool.length);
+    const distractors = shuffle(pool.filter((w) => w.id !== currentQuizTarget.id)).slice(0, optionCount - 1);
     const options = shuffle([currentQuizTarget, ...distractors]);
 
     quizOptionsGrid.innerHTML = "";
+    quizOptionsGrid.classList.toggle("cols-3", options.length >= 5);
+
     options.forEach((word) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -199,21 +323,26 @@
       quizOptionsGrid.appendChild(btn);
     });
 
-    setTimeout(() => {
-      if (activeMode === "quiz" && currentQuizTarget) {
-        Speech.speakQuizPrompt(currentQuizTarget.en);
-      }
-    }, 250);
+    if (announceIntro) {
+      Speech.speakMissionIntro(mission.number, mission.he, mission.isTreasure, currentQuizTarget.en);
+    } else {
+      setTimeout(() => {
+        if (activeMode === "mission" && currentQuizTarget) {
+          Speech.speakQuizPrompt(currentQuizTarget.en);
+        }
+      }, 200);
+    }
   }
 
   function handleQuizPick(pickedWord, btnEl) {
     if (quizLocked) return;
 
+    const mission = getActiveMission();
+
     if (pickedWord.id === currentQuizTarget.id) {
       quizLocked = true;
       btnEl.classList.add("correct");
       Speech.playSuccess();
-      setTimeout(() => Speech.speakQuizSuccess(pickedWord.en, pickedWord.he), 240);
 
       state.stars += 2;
       state.streak += 1;
@@ -223,11 +352,32 @@
       if (!state.masteredWords.includes(pickedWord.id)) {
         state.masteredWords.push(pickedWord.id);
       }
-      persist();
 
-      setTimeout(() => {
-        if (activeMode === "quiz") startQuizRound();
-      }, 2200);
+      currentStageIndex += 1;
+      const prevSaved = state.missionStageProgress[mission.id] || 0;
+      state.missionStageProgress[mission.id] = Math.max(prevSaved, currentStageIndex);
+      updateMissionBanner();
+
+      const missionFinished = currentStageIndex >= mission.totalStages;
+      if (missionFinished) {
+        stageProgressFill.style.width = "100%";
+        if (!state.completedMissions.includes(mission.id)) {
+          state.completedMissions.push(mission.id);
+        }
+        state.stars += mission.bonusStars;
+        const nextIdx = (activeMissionIdx + 1) % missions.length;
+        state.currentMissionIndex = nextIdx;
+        persist();
+
+        setTimeout(() => showMissionCompleteAndAutoAdvance(mission, nextIdx), 550);
+      } else {
+        persist();
+        Speech.speakQuizSuccess(pickedWord.en, pickedWord.he, () => {
+          if (activeMode === "mission" && !missionScreen.classList.contains("hidden")) {
+            startStage(false);
+          }
+        });
+      }
     } else {
       btnEl.classList.add("wrong");
       Speech.playTryAgain();
@@ -235,11 +385,50 @@
       persist();
       setTimeout(() => {
         btnEl.classList.remove("wrong");
-        if (activeMode === "quiz" && currentQuizTarget) {
+        if (activeMode === "mission" && currentQuizTarget) {
           Speech.speakQuizRetry(currentQuizTarget.en);
         }
-      }, 550);
+      }, 500);
     }
+  }
+
+  // חגיגת סיום משימה ומעבר אוטומטי למשימה הבאה בלי צורך ללחוץ על כלום
+  function showMissionCompleteAndAutoAdvance(finishedMission, nextIdx) {
+    const nextMission = missions[nextIdx];
+    const hasNext = activeMissionIdx + 1 < missions.length;
+
+    Speech.playTrophy();
+    celebrateEmoji.textContent = finishedMission.emoji;
+    celebrateBonus.textContent = `+${finishedMission.bonusStars} ⭐`;
+    nextMissionPreview.textContent = `⏭️ ${nextMission.emoji} #${nextMission.number}`;
+    nextAutoFill.style.transition = "none";
+    nextAutoFill.style.width = "0%";
+    missionCompleteOverlay.classList.remove("hidden");
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        nextAutoFill.style.transition = "width 2.9s linear";
+        nextAutoFill.style.width = "100%";
+      });
+    });
+
+    let advanced = false;
+    const goNext = () => {
+      if (advanced) return;
+      advanced = true;
+      clearTimeout(nextMissionTimer);
+      missionCompleteOverlay.classList.add("hidden");
+      if (!missionScreen.classList.contains("hidden")) {
+        openMission(nextIdx, true);
+      }
+    };
+
+    Speech.speakMissionComplete(finishedMission.number, hasNext, () => {
+      setTimeout(goNext, 450);
+    });
+
+    // גיבוי אוטומטי כדי שתמיד יעבור גם אם הדיבור מושתק
+    nextMissionTimer = setTimeout(goNext, state.soundEnabled ? 5200 : 3000);
   }
 
   function openAchievements() {
@@ -260,7 +449,7 @@
         if (unlocked) {
           Speech.speakHebrew(ach.spokenHe);
         } else {
-          Speech.speakHebrew(`הישג ${ach.title}. המשיכו לשחק כדי לפתוח אותו!`);
+          Speech.speakHebrew(`הישג ${ach.title}. המשך לעבור משימות כדי לפתוח אותו!`);
         }
       });
       achievementsGrid.appendChild(card);
@@ -276,9 +465,10 @@
   function speakCurrentHelp() {
     Speech.playPop();
     if (!homeScreen.classList.contains("hidden")) {
-      Speech.speakHebrew("שלום! בואו נלמד אנגלית! בחרו תמונה כדי להתחיל לשחק.");
+      const cur = missions[state.currentMissionIndex] || missions[0];
+      Speech.speakHebrew(`שלום! יש כאן עשר משימות מדורגות באנגלית. לחץ על הכפתור הירוק כדי להמשיך במשימה מספר ${cur.number}, בנושא ${cur.he}.`);
     } else if (activeMode === "explore") {
-      Speech.speakHebrew("לחצו על כל תמונה כדי לשמוע איך אומרים אותה באנגלית.");
+      Speech.speakHebrew("לחץ על כל תמונה כדי לשמוע איך אומרים אותה באנגלית.");
     } else if (currentQuizTarget) {
       Speech.speakQuizPrompt(currentQuizTarget.en);
     }
@@ -286,12 +476,18 @@
 
   // חיבור אירועים
   homeBtn.addEventListener("click", () => {
+    Speech.cancel();
     Speech.playPop();
     renderHome();
   });
 
   welcomeVoiceBtn.addEventListener("click", speakCurrentHelp);
   mascotSpeakBtn.addEventListener("click", speakCurrentHelp);
+
+  continueMissionBtn.addEventListener("click", () => {
+    Speech.playPop();
+    openMission(state.currentMissionIndex, true);
+  });
 
   soundToggleBtn.addEventListener("click", () => {
     state.soundEnabled = !state.soundEnabled;
@@ -300,15 +496,14 @@
     persist();
   });
 
+  modeMissionBtn.addEventListener("click", () => {
+    Speech.playPop();
+    setMode("mission");
+  });
+
   modeExploreBtn.addEventListener("click", () => {
     Speech.playPop();
     setMode("explore");
-    Speech.speakHebrew("מצב הקשבה! לחצו על תמונה כדי לשמוע איך אומרים אותה באנגלית.");
-  });
-
-  modeQuizBtn.addEventListener("click", () => {
-    Speech.playPop();
-    setMode("quiz");
   });
 
   quizReplayBtn.addEventListener("click", () => {
@@ -324,13 +519,12 @@
     if (e.target === achievementsModal) closeAchievements();
   });
 
-  // שמירת ביטחון אוטומטית בסגירת המשחק או מעבר אפליקציה
+  // שמירה אוטומטית בסגירת המשחק
   window.addEventListener("pagehide", () => Storage.saveState(state));
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") Storage.saveState(state);
   });
 
-  // רישום Service Worker להתקנה כאפליקציה
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
