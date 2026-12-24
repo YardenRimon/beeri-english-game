@@ -472,13 +472,17 @@
     }
 
     if (currentChallenge.type === "phonics") {
-      const t = currentChallenge.targets[0];
       if (announceIntro) {
-        Speech.speakCustomIntroAndPrompt(introHe, [
-          { text: `${currentChallenge.letter}! ${currentChallenge.letter} is for ${t.en}!`, lang: "en-US", rate: 0.72, pauseAfter: 120 }
-        ]);
+        const promptItems = [
+          { text: "איזו תמונה מתחילה באות:", lang: "he-IL", rate: 0.92, pauseAfter: 220 },
+          { text: currentChallenge.letter, lang: "en-US", rate: 0.72, pauseAfter: 200 }
+        ];
+        if (currentChallenge.heSound) {
+          promptItems.push({ text: currentChallenge.heSound, lang: "he-IL", rate: 0.9, pauseAfter: 120 });
+        }
+        Speech.speakCustomIntroAndPrompt(introHe, promptItems);
       } else {
-        Speech.speakPhonicsPrompt(currentChallenge.letter, t.en);
+        Speech.speakPhonicsPrompt(currentChallenge.letter, currentChallenge.heSound);
       }
       return;
     }
@@ -561,13 +565,18 @@
     } else if (mission.type === "phonics") {
       const wave = phonicsWaves[(roundNum - 1) % phonicsWaves.length];
       const item = wave[currentStageIndex % wave.length];
-      const distractors = shuffle(wave.filter((w) => w.letter !== item.letter)).slice(0, 3);
+      // מסנן מסיחים כך שאף תמונה אחרת לא מתחילה באותה אות או באותו צליל פותח!
+      const safeDistractors = wave.filter(
+        (w) => w.letter !== item.letter && w.soundGroup !== item.soundGroup
+      );
+      const distractors = shuffle(safeDistractors).slice(0, 3);
       const options = shuffle([item, ...distractors]);
 
       currentQuizTarget = item;
       currentChallenge = {
         type: "phonics",
         letter: item.letter,
+        heSound: item.heSound,
         targets: [item],
         foundIds: []
       };
@@ -580,9 +589,22 @@
       options.forEach((word) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "quiz-option";
+        btn.className = "quiz-option phonics-option";
         btn.setAttribute("aria-label", word.he);
-        btn.innerHTML = renderVisualWord(word);
+        btn.innerHTML = `
+          ${renderVisualWord(word)}
+          <span class="option-hint-speaker" role="button" tabindex="0" aria-label="שמע את המילה באנגלית">🔊</span>
+        `;
+
+        const hintBtn = btn.querySelector(".option-hint-speaker");
+        if (hintBtn) {
+          hintBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            Speech.playPop();
+            Speech.speakEnglish(word.en);
+          });
+        }
+
         btn.addEventListener("click", () => handleSinglePick(word, btn));
         quizOptionsGrid.appendChild(btn);
       });
@@ -759,11 +781,19 @@
       setTimeout(() => showMissionCompleteAndAutoAdvance(mission, nextIdx), 550);
     } else {
       persist();
-      Speech.speakQuizSuccess(spokenEn, spokenHe, () => {
-        if (activeMode === "mission" && !missionScreen.classList.contains("hidden")) {
-          startStage(false);
-        }
-      });
+      if (currentChallenge && currentChallenge.type === "phonics") {
+        Speech.speakPhonicsSuccess(currentChallenge.letter, spokenEn, spokenHe, () => {
+          if (activeMode === "mission" && !missionScreen.classList.contains("hidden")) {
+            startStage(false);
+          }
+        });
+      } else {
+        Speech.speakQuizSuccess(spokenEn, spokenHe, () => {
+          if (activeMode === "mission" && !missionScreen.classList.contains("hidden")) {
+            startStage(false);
+          }
+        });
+      }
     }
   }
 

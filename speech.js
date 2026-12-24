@@ -235,11 +235,28 @@
     ]);
   }
 
-  function speakPhonicsPrompt(letter, enWord) {
-    speakQueue([
-      { text: "איזו תמונה מתחילה באות:", lang: "he-IL", rate: 0.92, pauseAfter: 240 },
-      { text: `${letter}! ${letter} is for ${enWord}!`, lang: "en-US", rate: 0.72, pauseAfter: 120 }
-    ]);
+  // מקריא רק את האות והצליל הפותח שלה — בלי לגלות את המילה שהיא התשובה!
+  function speakPhonicsPrompt(letter, heSound) {
+    const queue = [
+      { text: "איזו תמונה מתחילה באות:", lang: "he-IL", rate: 0.92, pauseAfter: 220 },
+      { text: letter, lang: "en-US", rate: 0.72, pauseAfter: 200 }
+    ];
+    if (heSound) {
+      queue.push({ text: heSound, lang: "he-IL", rate: 0.9, pauseAfter: 120 });
+    }
+    speakQueue(queue);
+  }
+
+  function speakPhonicsSuccess(letter, enWord, heWord, onComplete) {
+    speakQueue(
+      [
+        { text: `כל הכבוד! זה ${heWord}!`, lang: "he-IL", rate: 0.95, pauseAfter: 200 },
+        { text: `${enWord}!`, lang: "en-US", rate: 0.74, pauseAfter: 180 },
+        { text: "מתחיל באות", lang: "he-IL", rate: 0.94, pauseAfter: 160 },
+        { text: letter, lang: "en-US", rate: 0.74, pauseAfter: 140 }
+      ],
+      onComplete
+    );
   }
 
   function speakYesNoEnglish(enWord) {
@@ -307,6 +324,7 @@
     speakYesNoPrompt,
     speakListeningSentence,
     speakPhonicsPrompt,
+    speakPhonicsSuccess,
     speakYesNoEnglish,
     speakCustomIntroAndPrompt,
     speakMissionIntro,

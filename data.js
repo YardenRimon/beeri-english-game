@@ -285,31 +285,31 @@
     ]
   ];
 
-  // ===== משימה 3: צלילי אותיות ABC מותאם לכיתה א' (אות + מילה פשוטה + תמונה!) =====
+  // ===== משימה 3: צלילי אותיות ABC מותאם לכיתה א' (עם soundGroup למניעת התנגשות צלילים ו-heSound מדויק בלי לגלות את התשובה!) =====
   const phonicsWaves = [
     [
-      { letter: "A", id: "apple", emoji: "🍎", en: "Apple", he: "תפוח" },
-      { letter: "B", id: "ball", emoji: "⚽", en: "Ball", he: "כדור" },
-      { letter: "C", id: "cat", emoji: "🐱", en: "Cat", he: "חתול" },
-      { letter: "D", id: "dog", emoji: "🐶", en: "Dog", he: "כלב" },
-      { letter: "E", id: "elephant", emoji: "🐘", en: "Elephant", he: "פיל" },
-      { letter: "F", id: "fish", emoji: "🐟", en: "Fish", he: "דג" },
-      { letter: "H", id: "hat", emoji: "🧢", en: "Hat", he: "כובע" },
-      { letter: "L", id: "lion", emoji: "🦁", en: "Lion", he: "אריה" },
-      { letter: "M", id: "moon", emoji: "🌙", en: "Moon", he: "ירח" },
-      { letter: "S", id: "sun", emoji: "☀️", en: "Sun", he: "שמש" }
+      { letter: "A", soundGroup: "ae", heSound: "בצליל אָה", id: "apple", emoji: "🍎", en: "Apple", he: "תפוח" },
+      { letter: "B", soundGroup: "b", heSound: "בצליל בְּ", id: "ball", emoji: "⚽", en: "Ball", he: "כדור" },
+      { letter: "C", soundGroup: "k", heSound: "בצליל קְ", id: "cat", emoji: "🐱", en: "Cat", he: "חתול" },
+      { letter: "D", soundGroup: "d", heSound: "בצליל דְּ", id: "dog", emoji: "🐶", en: "Dog", he: "כלב" },
+      { letter: "E", soundGroup: "ae", heSound: "בצליל אֶה", id: "elephant", emoji: "🐘", en: "Elephant", he: "פיל" },
+      { letter: "F", soundGroup: "f", heSound: "בצליל פְֿ, כמו פ רפה", id: "fish", emoji: "🐟", en: "Fish", he: "דג" },
+      { letter: "H", soundGroup: "h", heSound: "בצליל הְ", id: "hat", emoji: "🧢", en: "Hat", he: "כובע" },
+      { letter: "L", soundGroup: "l", heSound: "בצליל לְ", id: "lion", emoji: "🦁", en: "Lion", he: "אריה" },
+      { letter: "M", soundGroup: "m", heSound: "בצליל מְ", id: "moon", emoji: "🌙", en: "Moon", he: "ירח" },
+      { letter: "S", soundGroup: "s", heSound: "בצליל סְ", id: "sun", emoji: "☀️", en: "Sun", he: "שמש" }
     ],
     [
-      { letter: "B", id: "banana", emoji: "🍌", en: "Banana", he: "בננה" },
-      { letter: "C", id: "car", emoji: "🚗", en: "Car", he: "מכונית" },
-      { letter: "D", id: "duck", emoji: "🦆", en: "Duck", he: "ברווז" },
-      { letter: "F", id: "frog", emoji: "🐸", en: "Frog", he: "צפרדע" },
-      { letter: "G", id: "grapes", emoji: "🍇", en: "Grapes", he: "ענבים" },
-      { letter: "H", id: "house", emoji: "🏠", en: "House", he: "בית" },
-      { letter: "K", id: "key", emoji: "🔑", en: "Key", he: "מפתח" },
-      { letter: "P", id: "pizza", emoji: "🍕", en: "Pizza", he: "פיצה" },
-      { letter: "R", id: "rocket", emoji: "🚀", en: "Rocket", he: "טיל" },
-      { letter: "T", id: "tree", emoji: "🌳", en: "Tree", he: "עץ" }
+      { letter: "B", soundGroup: "b", heSound: "בצליל בְּ", id: "banana", emoji: "🍌", en: "Banana", he: "בננה" },
+      { letter: "C", soundGroup: "k", heSound: "בצליל קְ", id: "car", emoji: "🚗", en: "Car", he: "מכונית" },
+      { letter: "D", soundGroup: "d", heSound: "בצליל דְּ", id: "duck", emoji: "🦆", en: "Duck", he: "ברווז" },
+      { letter: "F", soundGroup: "f", heSound: "בצליל פְֿ, כמו פ רפה", id: "frog", emoji: "🐸", en: "Frog", he: "צפרדע" },
+      { letter: "G", soundGroup: "g", heSound: "בצליל גְּ", id: "grapes", emoji: "🍇", en: "Grapes", he: "ענבים" },
+      { letter: "H", soundGroup: "h", heSound: "בצליל הְ", id: "house", emoji: "🏠", en: "House", he: "בית" },
+      { letter: "K", soundGroup: "k", heSound: "בצליל קְ", id: "key", emoji: "🔑", en: "Key", he: "מפתח" },
+      { letter: "P", soundGroup: "p", heSound: "בצליל פְּ דגושה", id: "pizza", emoji: "🍕", en: "Pizza", he: "פיצה" },
+      { letter: "R", soundGroup: "r", heSound: "בצליל רְ", id: "rocket", emoji: "🚀", en: "Rocket", he: "טיל" },
+      { letter: "T", soundGroup: "t", heSound: "בצליל טְ", id: "tree", emoji: "🌳", en: "Tree", he: "עץ" }
     ]
   ];
 
@@ -406,7 +406,7 @@
       emoji: "🔤",
       previewPics: ["🍎", "⚽", "🐱"],
       he: "צלילי אותיות ABC",
-      introHe: "משימה מספר שלוש! צלילי האותיות באנגלית! הקשב לאות ולמילה ובחר את התמונה!",
+      introHe: "משימה מספר שלוש! צלילי האותיות באנגלית! הקשב לאות ולצליל הפותח שלה ובחר את התמונה שמתאימה!",
       bg: "linear-gradient(135deg, #fce7f3, #fbcfe8)",
       totalStages: 10,
       difficulty: 2,

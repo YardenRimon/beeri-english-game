@@ -748,6 +748,30 @@ html, body {
   direction: ltr;
 }
 
+.quiz-option.phonics-option {
+  position: relative;
+}
+
+.option-hint-speaker {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #eef2ff;
+  border: 2px solid #c7d2fe;
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.option-hint-speaker:active {
+  transform: scale(0.9);
+}
+
 .quiz-option.yes-btn {
   background: linear-gradient(135deg, #4ade80, #16a34a);
   color: #ffffff;
