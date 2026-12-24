@@ -227,11 +227,35 @@
     ]);
   }
 
-  function speakYesNoPrompt(enWord) {
+  function speakListeningSentence(enSentence) {
     speakQueue([
-      { text: "האם זאת התמונה של:", lang: "he-IL", rate: 0.92, pauseAfter: 240 },
-      { text: enWord, lang: "en-US", rate: 0.72, pauseAfter: 120 }
+      { text: "הקשב באנגלית:", lang: "he-IL", rate: 0.92, pauseAfter: 260 },
+      { text: enSentence, lang: "en-US", rate: 0.72, pauseAfter: 240 },
+      { text: enSentence, lang: "en-US", rate: 0.76, pauseAfter: 100 }
     ]);
+  }
+
+  function speakPhonicsPrompt(letter, enWord) {
+    speakQueue([
+      { text: "איזו תמונה מתחילה באות:", lang: "he-IL", rate: 0.92, pauseAfter: 240 },
+      { text: `${letter}! ${letter} is for ${enWord}!`, lang: "en-US", rate: 0.72, pauseAfter: 120 }
+    ]);
+  }
+
+  function speakYesNoEnglish(enWord) {
+    speakQueue([
+      { text: "הקשב! נכון או לא נכון?", lang: "he-IL", rate: 0.92, pauseAfter: 240 },
+      { text: `This is ${enWord}!`, lang: "en-US", rate: 0.74, pauseAfter: 120 }
+    ]);
+  }
+
+  function speakCustomIntroAndPrompt(introHe, promptItems) {
+    const queue = [{ text: introHe, lang: "he-IL", rate: 0.92, pauseAfter: 320 }].concat(promptItems || []);
+    speakQueue(queue);
+  }
+
+  function speakYesNoPrompt(enWord) {
+    speakYesNoEnglish(enWord);
   }
 
   function speakQuizSuccess(enWord, heWord, onComplete) {
@@ -281,6 +305,10 @@
     speakQuizPrompt,
     speakDoublePrompt,
     speakYesNoPrompt,
+    speakListeningSentence,
+    speakPhonicsPrompt,
+    speakYesNoEnglish,
+    speakCustomIntroAndPrompt,
     speakMissionIntro,
     speakQuizSuccess,
     speakQuizRetry,

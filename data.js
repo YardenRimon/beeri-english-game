@@ -1,17 +1,17 @@
-// 10 משימות מדורגות עם 3 גלים שונים של מילים לכל נושא — כל סבב חוזר מביא מילים ומשימות חדשות לגמרי באותו נושא!
+// 6 משימות שונות ומגוונות המותאמות לכיתה א':
+// 1. מצא את המילה (כל 10 הנושאים מאוחדים!)
+// 2. הקשבה למשפטים קצרים באנגלית
+// 3. צלילי אותיות ABC
+// 4. נכון או לא נכון באנגלית (✅ / ❌)
+// 5. מצא שתי מילים באנגלית (✌️)
+// 6. אלוף ההקשבה — ספירה וצירופים קצרים באנגלית (👑)
 (function () {
   const topics = [
     {
       id: "animals",
-      missionNumber: 1,
       emoji: "🦁",
       he: "חיות",
-      en: "Animals",
       bg: "linear-gradient(135deg, #fef3c7, #fde68a)",
-      totalStages: 10,
-      difficulty: 1,
-      optionRange: [2, 3],
-      bonusStars: 10,
       waves: [
         [
           { id: "dog", emoji: "🐶", en: "Dog", he: "כלב" },
@@ -47,15 +47,9 @@
     },
     {
       id: "colors",
-      missionNumber: 2,
       emoji: "🎨",
       he: "צבעים",
-      en: "Colors",
       bg: "linear-gradient(135deg, #fce7f3, #fbcfe8)",
-      totalStages: 10,
-      difficulty: 1,
-      optionRange: [3, 3],
-      bonusStars: 10,
       waves: [
         [
           { id: "red", emoji: "🔴", en: "Red", he: "אדום", swatch: "#ef4444" },
@@ -73,33 +67,15 @@
           { id: "gray", emoji: "🩶", en: "Gray", he: "אפור", swatch: "#94a3b8" },
           { id: "gold", emoji: "🟡", en: "Gold", he: "זהב", swatch: "#eab308" },
           { id: "lightblue", emoji: "🩵", en: "Light blue", he: "תכלת", swatch: "#38bdf8" },
-          { id: "darkgreen", emoji: "🌲", en: "Dark green", he: "ירוק כהה", swatch: "#15803d" },
-          { id: "magenta", emoji: "🌺", en: "Magenta", he: "מג'נטה", swatch: "#d946ef" },
-          { id: "turquoise", emoji: "💎", en: "Turquoise", he: "טורקיז", swatch: "#14b8a6" }
-        ],
-        [
-          { id: "red_heart", emoji: "❤️", en: "Red heart", he: "לב אדום" },
-          { id: "blue_star", emoji: "💙", en: "Blue heart", he: "לב כחול" },
-          { id: "yellow_star", emoji: "💛", en: "Yellow heart", he: "לב צהוב" },
-          { id: "green_leaf", emoji: "🍀", en: "Green leaf", he: "עלה ירוק" },
-          { id: "orange_fruit", emoji: "🍊", en: "Orange fruit", he: "תפוז כתום" },
-          { id: "purple_grape", emoji: "🍇", en: "Purple grapes", he: "ענבים סגולים" },
-          { id: "pink_flower", emoji: "🌷", en: "Pink flower", he: "פרח ורוד" },
-          { id: "white_cloud", emoji: "☁️", en: "White cloud", he: "ענן לבן" }
+          { id: "darkgreen", emoji: "🌲", en: "Dark green", he: "ירוק כהה", swatch: "#15803d" }
         ]
       ]
     },
     {
       id: "numbers",
-      missionNumber: 3,
       emoji: "🔢",
       he: "מספרים",
-      en: "Numbers",
       bg: "linear-gradient(135deg, #dbeafe, #bfdbfe)",
-      totalStages: 10,
-      difficulty: 2,
-      optionRange: [3, 4],
-      bonusStars: 10,
       waves: [
         [
           { id: "one", emoji: "1️⃣", en: "One", he: "אחת" },
@@ -119,35 +95,15 @@
           { id: "thirteen", emoji: "13", en: "Thirteen", he: "שלוש עשרה", numBadge: true },
           { id: "fourteen", emoji: "14", en: "Fourteen", he: "ארבע עשרה", numBadge: true },
           { id: "fifteen", emoji: "15", en: "Fifteen", he: "חמש עשרה", numBadge: true },
-          { id: "sixteen", emoji: "16", en: "Sixteen", he: "שש עשרה", numBadge: true },
-          { id: "seventeen", emoji: "17", en: "Seventeen", he: "שבע עשרה", numBadge: true },
-          { id: "eighteen", emoji: "18", en: "Eighteen", he: "שמונה עשרה", numBadge: true },
-          { id: "nineteen", emoji: "19", en: "Nineteen", he: "תשע עשרה", numBadge: true },
           { id: "twenty", emoji: "20", en: "Twenty", he: "עשרים", numBadge: true }
-        ],
-        [
-          { id: "cnt_1", emoji: "🍎", en: "One apple", he: "תפוח אחד" },
-          { id: "cnt_2", emoji: "⭐⭐", en: "Two stars", he: "שני כוכבים" },
-          { id: "cnt_3", emoji: "🎈🎈🎈", en: "Three balloons", he: "שלושה בלונים" },
-          { id: "cnt_4", emoji: "🐶🐶🐶🐶", en: "Four dogs", he: "ארבעה כלבים" },
-          { id: "cnt_5", emoji: "🌸🌸🌸🌸🌸", en: "Five flowers", he: "חמישה פרחים" },
-          { id: "thirty", emoji: "30", en: "Thirty", he: "שלושים", numBadge: true },
-          { id: "fifty", emoji: "50", en: "Fifty", he: "חמישים", numBadge: true },
-          { id: "hundred", emoji: "💯", en: "One hundred", he: "מאה" }
         ]
       ]
     },
     {
       id: "food",
-      missionNumber: 4,
       emoji: "🍎",
       he: "אוכל ופירות",
-      en: "Food",
       bg: "linear-gradient(135deg, #d1fae5, #a7f3d0)",
-      totalStages: 15,
-      difficulty: 2,
-      optionRange: [3, 4],
-      bonusStars: 15,
       waves: [
         [
           { id: "apple", emoji: "🍎", en: "Apple", he: "תפוח" },
@@ -157,9 +113,7 @@
           { id: "cake", emoji: "🎂", en: "Cake", he: "עוגה" },
           { id: "icecream", emoji: "🍦", en: "Ice cream", he: "גלידה" },
           { id: "bread", emoji: "🍞", en: "Bread", he: "לחם" },
-          { id: "milk", emoji: "🥛", en: "Milk", he: "חלב" },
-          { id: "egg", emoji: "🥚", en: "Egg", he: "ביצה" },
-          { id: "grapes", emoji: "🍇", en: "Grapes", he: "ענבים" }
+          { id: "milk", emoji: "🥛", en: "Milk", he: "חלב" }
         ],
         [
           { id: "strawberry", emoji: "🍓", en: "Strawberry", he: "תות" },
@@ -167,33 +121,15 @@
           { id: "cheese", emoji: "🧀", en: "Cheese", he: "גבינה" },
           { id: "cookie", emoji: "🍪", en: "Cookie", he: "עוגייה" },
           { id: "carrot", emoji: "🥕", en: "Carrot", he: "גזר" },
-          { id: "corn", emoji: "🌽", en: "Corn", he: "תירס" },
-          { id: "burger", emoji: "🍔", en: "Burger", he: "המבורגר" },
-          { id: "fries", emoji: "🍟", en: "Fries", he: "צ'יפס" }
-        ],
-        [
-          { id: "pineapple", emoji: "🍍", en: "Pineapple", he: "אננס" },
-          { id: "cherry", emoji: "🍒", en: "Cherry", he: "דובדבן" },
-          { id: "avocado", emoji: "🥑", en: "Avocado", he: "אבוקדו" },
-          { id: "tomato", emoji: "🍅", en: "Tomato", he: "עגבנייה" },
-          { id: "donut", emoji: "🍩", en: "Donut", he: "סופגנייה" },
-          { id: "chocolate", emoji: "🍫", en: "Chocolate", he: "שוקולד" },
-          { id: "honey", emoji: "🍯", en: "Honey", he: "דבש" },
-          { id: "popcorn", emoji: "🍿", en: "Popcorn", he: "פופקורן" }
+          { id: "grapes", emoji: "🍇", en: "Grapes", he: "ענבים" }
         ]
       ]
     },
     {
       id: "vehicles",
-      missionNumber: 5,
       emoji: "🚗",
       he: "כלי תחבורה",
-      en: "Vehicles",
       bg: "linear-gradient(135deg, #fee2e2, #fecaca)",
-      totalStages: 15,
-      difficulty: 3,
-      optionRange: [4, 4],
-      bonusStars: 15,
       waves: [
         [
           { id: "car", emoji: "🚗", en: "Car", he: "מכונית" },
@@ -209,35 +145,17 @@
           { id: "helicopter", emoji: "🚁", en: "Helicopter", he: "מסוק" },
           { id: "tractor", emoji: "🚜", en: "Tractor", he: "טרקטור" },
           { id: "taxi", emoji: "🚕", en: "Taxi", he: "מונית" },
-          { id: "ambulance", emoji: "🚑", en: "Ambulance", he: "אמבולנס" },
           { id: "firetruck", emoji: "🚒", en: "Fire truck", he: "כבאית" },
-          { id: "policecar", emoji: "🚓", en: "Police car", he: "ניידת משטרה" },
           { id: "ship", emoji: "🚢", en: "Ship", he: "אונייה" },
-          { id: "motorcycle", emoji: "🏍️", en: "Motorcycle", he: "אופנוע" }
-        ],
-        [
-          { id: "scooter", emoji: "🛴", en: "Scooter", he: "קורקינט" },
-          { id: "skateboard", emoji: "🛹", en: "Skateboard", he: "סקייטבורד" },
-          { id: "submarine", emoji: "🛳️", en: "Big ship", he: "ספינה גדולה" },
-          { id: "racecar", emoji: "🏎️", en: "Race car", he: "מכונית מרוץ" },
-          { id: "van", emoji: "🚐", en: "Van", he: "מיניבוס" },
-          { id: "balloon_air", emoji: "🎈", en: "Balloon", he: "בלון" },
-          { id: "ufo", emoji: "🛸", en: "Spaceship", he: "חללית" },
-          { id: "metro", emoji: "🚇", en: "Subway", he: "רכבת תחתית" }
+          { id: "scooter", emoji: "🛴", en: "Scooter", he: "קורקינט" }
         ]
       ]
     },
     {
       id: "nature",
-      missionNumber: 6,
       emoji: "☀️",
       he: "טבע ושמיים",
-      en: "Nature",
       bg: "linear-gradient(135deg, #cffafe, #a5f3fc)",
-      totalStages: 15,
-      difficulty: 3,
-      optionRange: [4, 4],
-      bonusStars: 15,
       waves: [
         [
           { id: "sun", emoji: "☀️", en: "Sun", he: "שמש" },
@@ -251,37 +169,19 @@
         ],
         [
           { id: "snow", emoji: "❄️", en: "Snow", he: "שלג" },
-          { id: "lightning", emoji: "⚡", en: "Lightning", he: "ברק" },
           { id: "mountain", emoji: "⛰️", en: "Mountain", he: "הר" },
           { id: "wave", emoji: "🌊", en: "Ocean", he: "ים" },
           { id: "leaf", emoji: "🍃", en: "Leaf", he: "עלה" },
-          { id: "cactus", emoji: "🌵", en: "Cactus", he: "קקטוס" },
-          { id: "mushroom", emoji: "🍄", en: "Mushroom", he: "פטרייה" },
-          { id: "earth", emoji: "🌍", en: "Earth", he: "כדור הארץ" }
-        ],
-        [
-          { id: "volcano", emoji: "🌋", en: "Volcano", he: "הר געש" },
-          { id: "island", emoji: "🏝️", en: "Island", he: "אי" },
-          { id: "wind", emoji: "💨", en: "Wind", he: "רוח" },
           { id: "sunflower", emoji: "🌻", en: "Sunflower", he: "חמנייה" },
-          { id: "rose", emoji: "🌹", en: "Rose", he: "ורד" },
-          { id: "palm", emoji: "🌴", en: "Palm tree", he: "עץ דקל" },
-          { id: "shell", emoji: "🐚", en: "Shell", he: "צדף" },
-          { id: "comet", emoji: "☄️", en: "Comet", he: "כוכב שביט" }
+          { id: "earth", emoji: "🌍", en: "Earth", he: "כדור הארץ" }
         ]
       ]
     },
     {
       id: "toys",
-      missionNumber: 7,
       emoji: "⚽",
       he: "צעצועים ובית",
-      en: "Toys & Home",
       bg: "linear-gradient(135deg, #ede9fe, #ddd6fe)",
-      totalStages: 15,
-      difficulty: 4,
-      optionRange: [4, 4],
-      bonusStars: 15,
       waves: [
         [
           { id: "ball", emoji: "⚽", en: "Ball", he: "כדור" },
@@ -296,36 +196,18 @@
         [
           { id: "teddy", emoji: "🧸", en: "Teddy bear", he: "דובי" },
           { id: "robot", emoji: "🤖", en: "Robot", he: "רובוט" },
-          { id: "puzzle", emoji: "🧩", en: "Puzzle", he: "פאזל" },
           { id: "kite", emoji: "🪁", en: "Kite", he: "עפיפון" },
-          { id: "door", emoji: "🚪", en: "Door", he: "דלת" },
-          { id: "lamp", emoji: "💡", en: "Light", he: "אור" },
           { id: "pencil", emoji: "✏️", en: "Pencil", he: "עיפרון" },
-          { id: "backpack", emoji: "🎒", en: "Backpack", he: "תיק גב" }
-        ],
-        [
-          { id: "basketball", emoji: "🏀", en: "Basketball", he: "כדורסל" },
-          { id: "drum", emoji: "🥁", en: "Drum", he: "תוף" },
           { id: "guitar", emoji: "🎸", en: "Guitar", he: "גיטרה" },
-          { id: "camera", emoji: "📷", en: "Camera", he: "מצלמה" },
-          { id: "tv", emoji: "📺", en: "Television", he: "טלוויזיה" },
-          { id: "phone", emoji: "📱", en: "Phone", he: "טלפון" },
-          { id: "umbrella", emoji: "☂️", en: "Umbrella", he: "מטרייה" },
-          { id: "magnet", emoji: "🧲", en: "Magnet", he: "מגנט" }
+          { id: "drum", emoji: "🥁", en: "Drum", he: "תוף" }
         ]
       ]
     },
     {
       id: "body_clothes",
-      missionNumber: 8,
       emoji: "👕",
       he: "גוף ובגדים",
-      en: "Body & Clothes",
       bg: "linear-gradient(135deg, #ffedd5, #fed7aa)",
-      totalStages: 20,
-      difficulty: 4,
-      optionRange: [4, 6],
-      bonusStars: 20,
       waves: [
         [
           { id: "eye", emoji: "👁️", en: "Eye", he: "עין" },
@@ -335,42 +217,23 @@
           { id: "heart", emoji: "❤️", en: "Heart", he: "לב" },
           { id: "hat", emoji: "🧢", en: "Hat", he: "כובע" },
           { id: "shirt", emoji: "👕", en: "Shirt", he: "חולצה" },
-          { id: "shoe", emoji: "👟", en: "Shoe", he: "נעל" },
-          { id: "glasses", emoji: "👓", en: "Glasses", he: "משקפיים" }
+          { id: "shoe", emoji: "👟", en: "Shoe", he: "נעל" }
         ],
         [
           { id: "mouth", emoji: "👄", en: "Mouth", he: "פה" },
-          { id: "tooth", emoji: "🦷", en: "Tooth", he: "שן" },
           { id: "foot", emoji: "🦶", en: "Foot", he: "רגל" },
           { id: "pants", emoji: "👖", en: "Pants", he: "מכנסיים" },
-          { id: "coat", emoji: "🧥", en: "Coat", he: "מעיל" },
           { id: "socks", emoji: "🧦", en: "Socks", he: "גרביים" },
-          { id: "dress", emoji: "👗", en: "Dress", he: "שמלה" },
-          { id: "gloves", emoji: "🧤", en: "Gloves", he: "כפפות" }
-        ],
-        [
-          { id: "scarf", emoji: "🧣", en: "Scarf", he: "צעיף" },
-          { id: "boots", emoji: "🥾", en: "Boots", he: "מגפיים" },
-          { id: "sunglasses", emoji: "🕶️", en: "Sunglasses", he: "משקפי שמש" },
-          { id: "watch", emoji: "⌚", en: "Watch", he: "שעון יד" },
-          { id: "ring", emoji: "💍", en: "Ring", he: "טבעת" },
-          { id: "brain", emoji: "🧠", en: "Brain", he: "מוח" },
-          { id: "muscle", emoji: "💪", en: "Strong", he: "חזק" },
-          { id: "crown_hat", emoji: "👑", en: "Crown", he: "כתר" }
+          { id: "glasses", emoji: "👓", en: "Glasses", he: "משקפיים" },
+          { id: "coat", emoji: "🧥", en: "Coat", he: "מעיל" }
         ]
       ]
     },
     {
       id: "feelings_actions",
-      missionNumber: 9,
       emoji: "😊",
       he: "רגשות ופעולות",
-      en: "Feelings & Actions",
       bg: "linear-gradient(135deg, #fef9c3, #fde047)",
-      totalStages: 20,
-      difficulty: 5,
-      optionRange: [4, 6],
-      bonusStars: 20,
       waves: [
         [
           { id: "happy", emoji: "😊", en: "Happy", he: "שמח" },
@@ -380,79 +243,104 @@
           { id: "swim", emoji: "🏊", en: "Swim", he: "לשחות" },
           { id: "music", emoji: "🎵", en: "Music", he: "מוזיקה" },
           { id: "gift", emoji: "🎁", en: "Gift", he: "מתנה" },
-          { id: "fire", emoji: "🔥", en: "Fire", he: "אש" },
           { id: "crown", emoji: "👑", en: "Crown", he: "כתר" }
         ],
         [
-          { id: "laugh", emoji: "😂", en: "Laugh", he: "לצחוק" },
-          { id: "angry", emoji: "😠", en: "Angry", he: "כועס" },
-          { id: "surprised", emoji: "😮", en: "Surprised", he: "מופתע" },
           { id: "dance", emoji: "💃", en: "Dance", he: "לרקוד" },
-          { id: "clap", emoji: "👏", en: "Clap", he: "למחוא כפיים" },
           { id: "sing", emoji: "🎤", en: "Sing", he: "לשיר" },
-          { id: "paint", emoji: "🖌️", en: "Paint", he: "לצייר" },
-          { id: "write", emoji: "✍️", en: "Write", he: "לכתוב" }
-        ],
-        [
-          { id: "cool", emoji: "😎", en: "Cool", he: "מגניב" },
-          { id: "love", emoji: "🥰", en: "Love", he: "אהבה" },
-          { id: "think", emoji: "🤔", en: "Think", he: "לחשוב" },
           { id: "jump", emoji: "🤸", en: "Jump", he: "לקפוץ" },
-          { id: "ride", emoji: "🚴", en: "Ride", he: "לרכוב" },
-          { id: "eat", emoji: "🍽️", en: "Eat", he: "לאכול" },
-          { id: "wave_hi", emoji: "👋", en: "Hello", he: "שלום" },
-          { id: "thumbsup", emoji: "👍", en: "Good", he: "מצוין" }
-        ]
-      ]
-    },
-    {
-      id: "champions",
-      missionNumber: 10,
-      emoji: "👑",
-      he: "משימת האלופים",
-      en: "Champions Mix",
-      bg: "linear-gradient(135deg, #e0e7ff, #c7d2fe 50%, #fbcfe8)",
-      totalStages: 20,
-      difficulty: 5,
-      optionRange: [4, 6],
-      bonusStars: 20,
-      isChampionMix: true,
-      waves: [
-        [
-          { id: "lion", emoji: "🦁", en: "Lion", he: "אריה" },
-          { id: "rocket", emoji: "🚀", en: "Rocket", he: "טיל" },
-          { id: "rainbow", emoji: "🌈", en: "Rainbow", he: "קשת בענן" },
-          { id: "pizza", emoji: "🍕", en: "Pizza", he: "פיצה" },
-          { id: "ball", emoji: "⚽", en: "Ball", he: "כדור" },
-          { id: "crown", emoji: "👑", en: "Crown", he: "כתר" },
-          { id: "plane", emoji: "✈️", en: "Plane", he: "מטוס" },
-          { id: "elephant", emoji: "🐘", en: "Elephant", he: "פיל" }
-        ],
-        [
-          { id: "shark", emoji: "🦈", en: "Shark", he: "כריש" },
-          { id: "helicopter", emoji: "🚁", en: "Helicopter", he: "מסוק" },
-          { id: "robot", emoji: "🤖", en: "Robot", he: "רובוט" },
-          { id: "watermelon", emoji: "🍉", en: "Watermelon", he: "אבטיח" },
-          { id: "lightning", emoji: "⚡", en: "Lightning", he: "ברק" },
-          { id: "guitar", emoji: "🎸", en: "Guitar", he: "גיטרה" },
-          { id: "teddy", emoji: "🧸", en: "Teddy bear", he: "דובי" },
-          { id: "strawberry", emoji: "🍓", en: "Strawberry", he: "תות" }
-        ],
-        [
-          { id: "ufo", emoji: "🛸", en: "Spaceship", he: "חללית" },
-          { id: "volcano", emoji: "🌋", en: "Volcano", he: "הר געש" },
-          { id: "penguin", emoji: "🐧", en: "Penguin", he: "פינגווין" },
-          { id: "donut", emoji: "🍩", en: "Donut", he: "סופגנייה" },
-          { id: "racecar", emoji: "🏎️", en: "Race car", he: "מכונית מרוץ" },
-          { id: "butterfly", emoji: "🦋", en: "Butterfly", he: "פרפר" },
-          { id: "drum", emoji: "🥁", en: "Drum", he: "תוף" },
-          { id: "sunglasses", emoji: "🕶️", en: "Sunglasses", he: "משקפי שמש" }
+          { id: "clap", emoji: "👏", en: "Clap", he: "למחוא כפיים" },
+          { id: "paint", emoji: "🖌️", en: "Paint", he: "לצייר" },
+          { id: "wave_hi", emoji: "👋", en: "Hello", he: "שלום" }
         ]
       ]
     }
   ];
 
-  // תאימות מלאה: topic.words = גל 1, ו-getTopicWave(topic, roundIndex) מחזיר את הגל המתאים לכל סבב
+  // ===== משימה 2: משימות הקשבה קצרות באנגלית ברמת כיתה א' (2–4 מילים פשוטות וברורות!) =====
+  const listeningSentencesWaves = [
+    [
+      { id: "ls_dog", enSentence: "I see a dog!", target: { id: "dog", emoji: "🐶", en: "Dog", he: "כלב" }, distractors: [{ id: "cat", emoji: "🐱", en: "Cat", he: "חתול" }, { id: "fish", emoji: "🐟", en: "Fish", he: "דג" }] },
+      { id: "ls_apple", enSentence: "A red apple!", target: { id: "apple", emoji: "🍎", en: "Apple", he: "תפוח" }, distractors: [{ id: "banana", emoji: "🍌", en: "Banana", he: "בננה" }, { id: "bread", emoji: "🍞", en: "Bread", he: "לחם" }] },
+      { id: "ls_sun", enSentence: "Look! The sun!", target: { id: "sun", emoji: "☀️", en: "Sun", he: "שמש" }, distractors: [{ id: "moon", emoji: "🌙", en: "Moon", he: "ירח" }, { id: "rain", emoji: "🌧️", en: "Rain", he: "גשם" }] },
+      { id: "ls_car", enSentence: "A fast car!", target: { id: "car", emoji: "🚗", en: "Car", he: "מכונית" }, distractors: [{ id: "boat", emoji: "⛵", en: "Boat", he: "סירה" }, { id: "bike", emoji: "🚲", en: "Bike", he: "אופניים" }] },
+      { id: "ls_happy", enSentence: "I am happy!", target: { id: "happy", emoji: "😊", en: "Happy", he: "שמח" }, distractors: [{ id: "sad", emoji: "😢", en: "Sad", he: "עצוב" }, { id: "sleep", emoji: "😴", en: "Sleep", he: "לישון" }] },
+      { id: "ls_elephant", enSentence: "A big elephant!", target: { id: "elephant", emoji: "🐘", en: "Elephant", he: "פיל" }, distractors: [{ id: "bird", emoji: "🐦", en: "Bird", he: "ציפור" }, { id: "frog", emoji: "🐸", en: "Frog", he: "צפרדע" }] },
+      { id: "ls_pizza", enSentence: "I like pizza!", target: { id: "pizza", emoji: "🍕", en: "Pizza", he: "פיצה" }, distractors: [{ id: "water", emoji: "💧", en: "Water", he: "מים" }, { id: "milk", emoji: "🥛", en: "Milk", he: "חלב" }] },
+      { id: "ls_ball", enSentence: "Kick the ball!", target: { id: "ball", emoji: "⚽", en: "Ball", he: "כדור" }, distractors: [{ id: "book", emoji: "📖", en: "Book", he: "ספר" }, { id: "bed", emoji: "🛏️", en: "Bed", he: "מיטה" }] },
+      { id: "ls_bird", enSentence: "A bird can fly!", target: { id: "bird", emoji: "🐦", en: "Bird", he: "ציפור" }, distractors: [{ id: "fish", emoji: "🐟", en: "Fish", he: "דג" }, { id: "cow", emoji: "🐮", en: "Cow", he: "פרה" }] },
+      { id: "ls_cake", enSentence: "Happy birthday cake!", target: { id: "cake", emoji: "🎂", en: "Cake", he: "עוגה" }, distractors: [{ id: "apple", emoji: "🍎", en: "Apple", he: "תפוח" }, { id: "hat", emoji: "🧢", en: "Hat", he: "כובע" }] }
+    ],
+    [
+      { id: "ls_frog", enSentence: "A green frog!", target: { id: "frog", emoji: "🐸", en: "Frog", he: "צפרדע" }, distractors: [{ id: "lion", emoji: "🦁", en: "Lion", he: "אריה" }, { id: "bear", emoji: "🐻", en: "Bear", he: "דוב" }, { id: "duck", emoji: "🦆", en: "Duck", he: "ברווז" }] },
+      { id: "ls_moon", enSentence: "Good night, moon!", target: { id: "moon", emoji: "🌙", en: "Moon", he: "ירח" }, distractors: [{ id: "sun", emoji: "☀️", en: "Sun", he: "שמש" }, { id: "tree", emoji: "🌳", en: "Tree", he: "עץ" }, { id: "flower", emoji: "🌸", en: "Flower", he: "פרח" }] },
+      { id: "ls_plane", enSentence: "Up goes the plane!", target: { id: "plane", emoji: "✈️", en: "Plane", he: "מטוס" }, distractors: [{ id: "train", emoji: "🚂", en: "Train", he: "רכבת" }, { id: "bus", emoji: "🚌", en: "Bus", he: "אוטובוס" }, { id: "boat", emoji: "⛵", en: "Boat", he: "סירה" }] },
+      { id: "ls_icecream", enSentence: "Cold ice cream!", target: { id: "icecream", emoji: "🍦", en: "Ice cream", he: "גלידה" }, distractors: [{ id: "pizza", emoji: "🍕", en: "Pizza", he: "פיצה" }, { id: "bread", emoji: "🍞", en: "Bread", he: "לחם" }, { id: "carrot", emoji: "🥕", en: "Carrot", he: "גזר" }] },
+      { id: "ls_swim", enSentence: "I can swim!", target: { id: "swim", emoji: "🏊", en: "Swim", he: "לשחות" }, distractors: [{ id: "run", emoji: "🏃", en: "Run", he: "לרוץ" }, { id: "sleep", emoji: "😴", en: "Sleep", he: "לישון" }, { id: "dance", emoji: "💃", en: "Dance", he: "לרקוד" }] },
+      { id: "ls_rocket", enSentence: "Look! A rocket!", target: { id: "rocket", emoji: "🚀", en: "Rocket", he: "טיל" }, distractors: [{ id: "car", emoji: "🚗", en: "Car", he: "מכונית" }, { id: "truck", emoji: "🚚", en: "Truck", he: "משאית" }, { id: "bike", emoji: "🚲", en: "Bike", he: "אופניים" }] },
+      { id: "ls_monkey", enSentence: "A funny monkey!", target: { id: "monkey", emoji: "🐵", en: "Monkey", he: "קוף" }, distractors: [{ id: "turtle", emoji: "🐢", en: "Turtle", he: "צב" }, { id: "bee", emoji: "🐝", en: "Bee", he: "דבורה" }, { id: "shark", emoji: "🦈", en: "Shark", he: "כריש" }] },
+      { id: "ls_rainbow", enSentence: "A pretty rainbow!", target: { id: "rainbow", emoji: "🌈", en: "Rainbow", he: "קשת בענן" }, distractors: [{ id: "rain", emoji: "🌧️", en: "Rain", he: "גשם" }, { id: "snow", emoji: "❄️", en: "Snow", he: "שלג" }, { id: "cloud", emoji: "☁️", en: "Cloud", he: "ענן" }] },
+      { id: "ls_house", enSentence: "This is my house!", target: { id: "house", emoji: "🏠", en: "House", he: "בית" }, distractors: [{ id: "chair", emoji: "🪑", en: "Chair", he: "כיסא" }, { id: "key", emoji: "🔑", en: "Key", he: "מפתח" }, { id: "clock", emoji: "⏰", en: "Clock", he: "שעון" }] },
+      { id: "ls_music", enSentence: "Listen to the music!", target: { id: "music", emoji: "🎵", en: "Music", he: "מוזיקה" }, distractors: [{ id: "book", emoji: "📖", en: "Book", he: "ספר" }, { id: "gift", emoji: "🎁", en: "Gift", he: "מתנה" }, { id: "hat", emoji: "🧢", en: "Hat", he: "כובע" }] }
+    ]
+  ];
+
+  // ===== משימה 3: צלילי אותיות ABC מותאם לכיתה א' (אות + מילה פשוטה + תמונה!) =====
+  const phonicsWaves = [
+    [
+      { letter: "A", id: "apple", emoji: "🍎", en: "Apple", he: "תפוח" },
+      { letter: "B", id: "ball", emoji: "⚽", en: "Ball", he: "כדור" },
+      { letter: "C", id: "cat", emoji: "🐱", en: "Cat", he: "חתול" },
+      { letter: "D", id: "dog", emoji: "🐶", en: "Dog", he: "כלב" },
+      { letter: "E", id: "elephant", emoji: "🐘", en: "Elephant", he: "פיל" },
+      { letter: "F", id: "fish", emoji: "🐟", en: "Fish", he: "דג" },
+      { letter: "H", id: "hat", emoji: "🧢", en: "Hat", he: "כובע" },
+      { letter: "L", id: "lion", emoji: "🦁", en: "Lion", he: "אריה" },
+      { letter: "M", id: "moon", emoji: "🌙", en: "Moon", he: "ירח" },
+      { letter: "S", id: "sun", emoji: "☀️", en: "Sun", he: "שמש" }
+    ],
+    [
+      { letter: "B", id: "banana", emoji: "🍌", en: "Banana", he: "בננה" },
+      { letter: "C", id: "car", emoji: "🚗", en: "Car", he: "מכונית" },
+      { letter: "D", id: "duck", emoji: "🦆", en: "Duck", he: "ברווז" },
+      { letter: "F", id: "frog", emoji: "🐸", en: "Frog", he: "צפרדע" },
+      { letter: "G", id: "grapes", emoji: "🍇", en: "Grapes", he: "ענבים" },
+      { letter: "H", id: "house", emoji: "🏠", en: "House", he: "בית" },
+      { letter: "K", id: "key", emoji: "🔑", en: "Key", he: "מפתח" },
+      { letter: "P", id: "pizza", emoji: "🍕", en: "Pizza", he: "פיצה" },
+      { letter: "R", id: "rocket", emoji: "🚀", en: "Rocket", he: "טיל" },
+      { letter: "T", id: "tree", emoji: "🌳", en: "Tree", he: "עץ" }
+    ]
+  ];
+
+  // ===== משימה 6: אלוף ההקשבה — ספירה וצירופים פשוטים באנגלית לכיתה א' =====
+  const comboListeningWaves = [
+    [
+      { id: "c_2apples", enPhrase: "Two apples!", target: { id: "two_apples", emoji: "🍎🍎", en: "Two apples", he: "שני תפוחים" }, distractors: [{ id: "one_apple", emoji: "🍎", en: "One apple", he: "תפוח אחד" }, { id: "three_apples", emoji: "🍎🍎🍎", en: "Three apples", he: "שלושה תפוחים" }] },
+      { id: "c_3stars", enPhrase: "Three stars!", target: { id: "three_stars", emoji: "⭐⭐⭐", en: "Three stars", he: "שלושה כוכבים" }, distractors: [{ id: "one_star", emoji: "⭐", en: "One star", he: "כוכב אחד" }, { id: "two_stars", emoji: "⭐⭐", en: "Two stars", he: "שני כוכבים" }] },
+      { id: "c_redheart", enPhrase: "A red heart!", target: { id: "red_heart", emoji: "❤️", en: "Red heart", he: "לב אדום" }, distractors: [{ id: "blue_heart", emoji: "💙", en: "Blue heart", he: "לב כחול" }, { id: "yellow_heart", emoji: "💛", en: "Yellow heart", he: "לב צהוב" }] },
+      { id: "c_2dogs", enPhrase: "Two dogs!", target: { id: "two_dogs", emoji: "🐶🐶", en: "Two dogs", he: "שני כלבים" }, distractors: [{ id: "one_dog", emoji: "🐶", en: "One dog", he: "כלב אחד" }, { id: "two_cats", emoji: "🐱🐱", en: "Two cats", he: "שני חתולים" }] },
+      { id: "c_blueheart", enPhrase: "A blue heart!", target: { id: "blue_heart", emoji: "💙", en: "Blue heart", he: "לב כחול" }, distractors: [{ id: "red_heart", emoji: "❤️", en: "Red heart", he: "לב אדום" }, { id: "green_heart", emoji: "💚", en: "Green heart", he: "לב ירוק" }] },
+      { id: "c_4balloons", enPhrase: "Four balloons!", target: { id: "four_balloons", emoji: "🎈🎈🎈🎈", en: "Four balloons", he: "ארבעה בלונים" }, distractors: [{ id: "two_balloons", emoji: "🎈🎈", en: "Two balloons", he: "שני בלונים" }, { id: "one_balloon", emoji: "🎈", en: "One balloon", he: "בלון אחד" }] },
+      { id: "c_yellowsun", enPhrase: "A yellow sun!", target: { id: "sun", emoji: "☀️", en: "Yellow sun", he: "שמש צהובה" }, distractors: [{ id: "cloud", emoji: "☁️", en: "White cloud", he: "ענן לבן" }, { id: "rain", emoji: "🌧️", en: "Rain", he: "גשם" }] },
+      { id: "c_3fish", enPhrase: "Three fish!", target: { id: "three_fish", emoji: "🐟🐟🐟", en: "Three fish", he: "שלושה דגים" }, distractors: [{ id: "one_fish", emoji: "🐟", en: "One fish", he: "דג אחד" }, { id: "three_birds", emoji: "🐦🐦🐦", en: "Three birds", he: "שלוש ציפורים" }] },
+      { id: "c_greenleaf", enPhrase: "A green leaf!", target: { id: "green_leaf", emoji: "🍃", en: "Green leaf", he: "עלה ירוק" }, distractors: [{ id: "pink_flower", emoji: "🌸", en: "Pink flower", he: "פרח ורוד" }, { id: "red_apple", emoji: "🍎", en: "Red apple", he: "תפוח אדום" }] },
+      { id: "c_2cars", enPhrase: "Two cars!", target: { id: "two_cars", emoji: "🚗🚗", en: "Two cars", he: "שתי מכוניות" }, distractors: [{ id: "one_car", emoji: "🚗", en: "One car", he: "מכונית אחת" }, { id: "two_bikes", emoji: "🚲🚲", en: "Two bikes", he: "שני אופניים" }] }
+    ],
+    [
+      { id: "c_5flowers", enPhrase: "Five flowers!", target: { id: "five_flowers", emoji: "🌸🌸🌸🌸🌸", en: "Five flowers", he: "חמישה פרחים" }, distractors: [{ id: "two_flowers", emoji: "🌸🌸", en: "Two flowers", he: "שני פרחים" }, { id: "three_flowers", emoji: "🌸🌸🌸", en: "Three flowers", he: "שלושה פרחים" }] },
+      { id: "c_purplegrapes", enPhrase: "Purple grapes!", target: { id: "grapes", emoji: "🍇", en: "Purple grapes", he: "ענבים סגולים" }, distractors: [{ id: "banana", emoji: "🍌", en: "Yellow banana", he: "בננה צהובה" }, { id: "strawberry", emoji: "🍓", en: "Red strawberry", he: "תות אדום" }] },
+      { id: "c_2rockets", enPhrase: "Two rockets!", target: { id: "two_rockets", emoji: "🚀🚀", en: "Two rockets", he: "שני טילים" }, distractors: [{ id: "one_rocket", emoji: "🚀", en: "One rocket", he: "טיל אחד" }, { id: "two_planes", emoji: "✈️✈️", en: "Two planes", he: "שני מטוסים" }] },
+      { id: "c_3cakes", enPhrase: "Three cakes!", target: { id: "three_cakes", emoji: "🎂🎂🎂", en: "Three cakes", he: "שלוש עוגות" }, distractors: [{ id: "one_cake", emoji: "🎂", en: "One cake", he: "עוגה אחת" }, { id: "two_pizzas", emoji: "🍕🍕", en: "Two pizzas", he: "שתי פיצות" }] },
+      { id: "c_greenheart", enPhrase: "A green heart!", target: { id: "green_heart", emoji: "💚", en: "Green heart", he: "לב ירוק" }, distractors: [{ id: "purple_heart", emoji: "💜", en: "Purple heart", he: "לב סגול" }, { id: "red_heart", emoji: "❤️", en: "Red heart", he: "לב אדום" }] },
+      { id: "c_2lions", enPhrase: "Two lions!", target: { id: "two_lions", emoji: "🦁🦁", en: "Two lions", he: "שני אריות" }, distractors: [{ id: "one_lion", emoji: "🦁", en: "One lion", he: "אריה אחד" }, { id: "two_bears", emoji: "🐻🐻", en: "Two bears", he: "שני דובים" }] },
+      { id: "c_3balls", enPhrase: "Three balls!", target: { id: "three_balls", emoji: "⚽⚽⚽", en: "Three balls", he: "שלושה כדורים" }, distractors: [{ id: "one_ball", emoji: "⚽", en: "One ball", he: "כדור אחד" }, { id: "two_balls", emoji: "⚽⚽", en: "Two balls", he: "שני כדורים" }] },
+      { id: "c_2cookies", enPhrase: "Two cookies!", target: { id: "two_cookies", emoji: "🍪🍪", en: "Two cookies", he: "שתי עוגיות" }, distractors: [{ id: "one_cookie", emoji: "🍪", en: "One cookie", he: "עוגייה אחת" }, { id: "three_cookies", emoji: "🍪🍪🍪", en: "Three cookies", he: "שלוש עוגיות" }] },
+      { id: "c_yellowstar", enPhrase: "A yellow star!", target: { id: "star", emoji: "⭐", en: "Yellow star", he: "כוכב צהוב" }, distractors: [{ id: "moon", emoji: "🌙", en: "Moon", he: "ירח" }, { id: "rainbow", emoji: "🌈", en: "Rainbow", he: "קשת בענן" }] },
+      { id: "c_2crowns", enPhrase: "Two crowns!", target: { id: "two_crowns", emoji: "👑👑", en: "Two crowns", he: "שני כתרים" }, distractors: [{ id: "one_crown", emoji: "👑", en: "One crown", he: "כתר אחד" }, { id: "two_gifts", emoji: "🎁🎁", en: "Two gifts", he: "שתי מתנות" }] }
+    ]
+  ];
+
   topics.forEach((t) => {
     t.words = t.waves[0];
   });
@@ -463,24 +351,108 @@
     return topic.waves[safeRound % topic.waves.length];
   }
 
+  function getAllWordsForRound(roundIndex = 0) {
+    const out = [];
+    const seen = new Set();
+    topics.forEach((t) => {
+      getTopicWave(t, roundIndex).forEach((w) => {
+        if (!seen.has(w.id)) {
+          seen.add(w.id);
+          out.push(w);
+        }
+      });
+    });
+    return out;
+  }
+
   function getAllTopicWords(topic) {
     if (!topic || !topic.waves) return [];
     return topic.waves.reduce((acc, w) => acc.concat(w), []);
   }
 
-  const missions = topics.map((topic) => ({
-    id: `mission_${topic.missionNumber}_${topic.id}`,
-    number: topic.missionNumber,
-    topicId: topic.id,
-    emoji: topic.emoji,
-    he: topic.he,
-    bg: topic.bg,
-    totalStages: topic.totalStages,
-    difficulty: topic.difficulty,
-    optionRange: topic.optionRange,
-    bonusStars: topic.bonusStars,
-    isTreasure: topic.totalStages >= 20
-  }));
+  // ===== 6 המשימות השונות על מסלול הנחש =====
+  const missions = [
+    {
+      id: "mission_unified_find_word",
+      number: 1,
+      type: "find_word",
+      emoji: "🎯",
+      previewPics: ["🦁", "🎨", "🍎", "🚗"],
+      he: "מצא את המילה — כל הנושאים",
+      introHe: "משימה מספר אחת! מצא את התמונה מכל הנושאים!",
+      bg: "linear-gradient(135deg, #fef3c7, #fde68a)",
+      totalStages: 15,
+      difficulty: 1,
+      bonusStars: 15,
+      isUnified: true
+    },
+    {
+      id: "mission_listening_sentences",
+      number: 2,
+      type: "listening",
+      emoji: "👂",
+      previewPics: ["🐶", "☀️", "🍕"],
+      he: "הקשבה באנגלית — משפטים קצרים",
+      introHe: "משימה מספר שתיים! הקשבה באנגלית! הקשב למשפט הקצר ובחר את התמונה המתאימה!",
+      bg: "linear-gradient(135deg, #dbeafe, #a5f3fc)",
+      totalStages: 10,
+      difficulty: 2,
+      bonusStars: 10
+    },
+    {
+      id: "mission_abc_phonics",
+      number: 3,
+      type: "phonics",
+      emoji: "🔤",
+      previewPics: ["🍎", "⚽", "🐱"],
+      he: "צלילי אותיות ABC",
+      introHe: "משימה מספר שלוש! צלילי האותיות באנגלית! הקשב לאות ולמילה ובחר את התמונה!",
+      bg: "linear-gradient(135deg, #fce7f3, #fbcfe8)",
+      totalStages: 10,
+      difficulty: 2,
+      bonusStars: 10
+    },
+    {
+      id: "mission_english_yesno",
+      number: 4,
+      type: "yesno",
+      emoji: "✅",
+      previewPics: ["🦁", "✅", "❌"],
+      he: "נכון או לא נכון באנגלית",
+      introHe: "משימה מספר ארבע! נכון או לא נכון באנגלית! הקשב ובחר ירוק כן או אדום לא!",
+      bg: "linear-gradient(135deg, #d1fae5, #a7f3d0)",
+      totalStages: 10,
+      difficulty: 3,
+      bonusStars: 10
+    },
+    {
+      id: "mission_double_words",
+      number: 5,
+      type: "double",
+      emoji: "✌️",
+      previewPics: ["🐶", "➕", "🐱"],
+      he: "מצא שתי מילים באנגלית",
+      introHe: "משימה מספר חמש! המשימה הכפולה! הקשב לשתי מילים באנגלית ולחץ על שתיהן!",
+      bg: "linear-gradient(135deg, #ede9fe, #ddd6fe)",
+      totalStages: 10,
+      difficulty: 4,
+      bonusStars: 15
+    },
+    {
+      id: "mission_combo_champion",
+      number: 6,
+      type: "combo",
+      emoji: "👑",
+      previewPics: ["🍎🍎", "⭐⭐⭐", "❤️"],
+      he: "אלוף ההקשבה — ספירה וצבעים",
+      introHe: "משימה מספר שש! אלוף ההקשבה באנגלית! הקשב למספר או לצבע ובחר את התמונה הנכונה!",
+      bg: "linear-gradient(135deg, #ffedd5, #fed7aa 50%, #fef08a)",
+      totalStages: 10,
+      difficulty: 5,
+      bonusStars: 20,
+      isTreasure: true
+    }
+  ];
 
   const achievements = [
     {
@@ -501,36 +473,39 @@
       id: "curious_ears",
       emoji: "👂",
       title: "אוזן חדה",
-      spokenHe: "הישג אוזן חדה! הקשבת לחמש מילים באנגלית!",
-      check: (state) => state.discoveredWords.length >= 5
+      spokenHe: "הישג אוזן חדה! סיימת את משימת ההקשבה באנגלית!",
+      check: (state) => state.completedMissions.includes("mission_listening_sentences")
+    },
+    {
+      id: "abc_star",
+      emoji: "🔤",
+      title: "אלוף האותיות",
+      spokenHe: "הישג אלוף האותיות! סיימת את משימת צלילי ה-ABC!",
+      check: (state) => state.completedMissions.includes("mission_abc_phonics")
+    },
+    {
+      id: "yesno_pro",
+      emoji: "✅",
+      title: "בלש אמת",
+      spokenHe: "הישג בלש אמת! סיימת את משימת נכון או לא נכון באנגלית!",
+      check: (state) => state.completedMissions.includes("mission_english_yesno")
+    },
+    {
+      id: "double_hero",
+      emoji: "✌️",
+      title: "כוח כפול",
+      spokenHe: "הישג כוח כפול! סיימת את המשימה הכפולה!",
+      check: (state) => state.completedMissions.includes("mission_double_words")
     },
     {
       id: "animals_friend",
       emoji: "🦁",
       title: "חבר החיות",
-      spokenHe: "הישג חבר החיות! סיימת את משימת החיות!",
-      check: (state) => state.completedMissions.includes("mission_1_animals")
-    },
-    {
-      id: "colors_artist",
-      emoji: "🎨",
-      title: "אמן הצבעים",
-      spokenHe: "הישג אמן הצבעים! סיימת את משימת הצבעים!",
-      check: (state) => state.completedMissions.includes("mission_2_colors")
-    },
-    {
-      id: "vehicles_driver",
-      emoji: "🚗",
-      title: "נהג מרוצים",
-      spokenHe: "הישג נהג מרוצים! סיימת את משימת כלי התחבורה!",
-      check: (state) => state.completedMissions.includes("mission_5_vehicles")
-    },
-    {
-      id: "nature_explorer",
-      emoji: "☀️",
-      title: "חוקר הטבע",
-      spokenHe: "הישג חוקר הטבע! סיימת את משימת הטבע והשמיים!",
-      check: (state) => state.completedMissions.includes("mission_6_nature")
+      spokenHe: "הישג חבר החיות! למדת מילים בנושא החיות!",
+      check: (state) => {
+        const ids = getAllTopicWords(topics[0]).map((w) => w.id);
+        return ids.filter((id) => state.masteredWords.includes(id)).length >= 3;
+      }
     },
     {
       id: "streak_5",
@@ -540,17 +515,17 @@
       check: (state) => state.bestStreak >= 5
     },
     {
-      id: "missions_5",
+      id: "stars_50",
       emoji: "🏅",
-      title: "חמש משימות",
-      spokenHe: "הישג חמש משימות! עברת כבר חצי מהדרך!",
-      check: (state) => state.completedMissions.length >= 5
+      title: "חמישים כוכבים",
+      spokenHe: "הישג חמישים כוכבים! אספת כבר חמישים כוכבים!",
+      check: (state) => state.stars >= 50
     },
     {
       id: "repeat_explorer",
       emoji: "🔄",
       title: "שחקן חוזר",
-      spokenHe: "הישג שחקן חוזר! התחלת סבב חדש של משימה עם מילים חדשות!",
+      spokenHe: "הישג שחקן חוזר! התחלת סבב חדש עם מילים ומשימות חדשות!",
       check: (state) =>
         Object.values(state.missionRounds || {}).some((r) => typeof r === "number" && r >= 2)
     },
@@ -565,7 +540,7 @@
       id: "all_missions",
       emoji: "💎",
       title: "יהלום העל",
-      spokenHe: "הישג יהלום העל! סיימת את כל עשר המשימות!",
+      spokenHe: "הישג יהלום העל! סיימת את כל שש המשימות השונות!",
       check: (state) => state.completedMissions.length >= missions.length
     }
   ];
@@ -574,7 +549,11 @@
     topics,
     missions,
     achievements,
+    listeningSentencesWaves,
+    phonicsWaves,
+    comboListeningWaves,
     getTopicWave,
+    getAllWordsForRound,
     getAllTopicWords
   };
 })();

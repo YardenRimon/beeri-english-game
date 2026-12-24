@@ -318,6 +318,66 @@ html, body {
   padding: 18px 16px 14px;
 }
 
+.mission-node.unified-node {
+  width: clamp(260px, 68vw, 520px);
+  padding: 24px 20px 18px;
+  gap: 10px;
+}
+
+.mission-node.unified-node .mission-emoji {
+  font-size: 74px;
+}
+
+.mission-node.unified-node .mission-picture-strip {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 26px;
+}
+
+.mission-node.future-slot {
+  width: clamp(160px, 40vw, 280px);
+  border-style: dashed;
+  border-color: #94a3b8;
+  background: rgba(255, 255, 255, 0.55);
+  opacity: 0.85;
+  cursor: pointer;
+}
+
+.explore-topic-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 12px;
+  scrollbar-width: none;
+}
+
+.explore-topic-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.explore-tab-btn {
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 6px 14px rgba(30, 27, 75, 0.12);
+  font-size: 30px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.2s ease;
+}
+
+.explore-tab-btn.active {
+  border-color: #4f46e5;
+  background: #e0e7ff;
+  transform: scale(1.1);
+}
+
 .mission-node:active {
   transform: scale(0.93);
 }
@@ -671,6 +731,21 @@ html, body {
   font-size: 72px;
   width: 120px;
   height: 120px;
+}
+
+.phonics-letter-badge {
+  width: 112px;
+  height: 112px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+  color: #ffffff;
+  border: 5px solid #ffffff;
+  box-shadow: 0 10px 26px rgba(139, 92, 246, 0.35);
+  font-size: 68px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  direction: ltr;
 }
 
 .quiz-option.yes-btn {
