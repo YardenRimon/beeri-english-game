@@ -1,6 +1,6 @@
-// בקר 10 המשימות המדורגות + פרופילי שחקנים ושמות משתמש אישיים + שמירה מלאה לכל שחקן בנפרד
+// בקר 10 המשימות המדורגות + פרופילי שחקנים + נחש תמונות + משימות חדשות לגמרי בכל סבב חוזר לאחר השלמה!
 (function () {
-  const { topics, missions, achievements } = window.GAME_DATA;
+  const { topics, missions, achievements, getTopicWave } = window.GAME_DATA;
   const Storage = window.GameStorage;
   const Speech = window.GameSpeech;
 
@@ -13,11 +13,11 @@
   let activeMode = "mission";
   let currentStageIndex = 0;
   let currentQuizTarget = null;
+  let currentChallenge = null; // { type: "find" | "double" | "yesno", targets: [...], foundIds: [], shownWord, isMatch }
   let quizLocked = false;
   let toastTimer = null;
   let nextMissionTimer = null;
 
-  // מצב טופס פרופיל
   let editingProfileId = null;
   let selectedAvatar = Storage.AVATARS[0];
 
@@ -56,7 +56,9 @@
   const exploreView = document.getElementById("exploreView");
   const exploreGrid = document.getElementById("exploreGrid");
   const quizReplayBtn = document.getElementById("quizReplayBtn");
+  const challengeModeBadge = document.getElementById("challengeModeBadge");
   const quizStreakBadge = document.getElementById("quizStreakBadge");
+  const yesNoSpotlight = document.getElementById("yesNoSpotlight");
   const quizOptionsGrid = document.getElementById("quizOptionsGrid");
 
   const missionCompleteOverlay = document.getElementById("missionCompleteOverlay");
@@ -91,13 +93,23 @@
     return topics.find((t) => t.id === mission.topicId) || topics[0];
   }
 
+  // מחזיר את מספר הסבב הנוכחי של משימה (1 בסבב הראשון; עולה ל-2, 3... רק אחרי שמסיימים את המשימה!)
+  function getMissionRound(mission) {
+    const val = state.missionRounds && state.missionRounds[mission.id];
+    if (typeof val === "number" && val >= 1) return val;
+    return 1;
+  }
+
+  function getMissionWordsForCurrentRound(mission) {
+    const topic = getTopicForMission(mission);
+    const roundNum = getMissionRound(mission);
+    return getTopicWave(topic, roundNum - 1);
+  }
+
   function getSavedStages(mission) {
     const val = state.missionStageProgress[mission.id];
     if (typeof val === "number" && val >= 0) {
       return Math.min(val, mission.totalStages);
-    }
-    if (state.completedMissions.includes(mission.id)) {
-      return mission.totalStages;
     }
     return 0;
   }
@@ -133,8 +145,12 @@
 
     const currentM = missions[state.currentMissionIndex] || missions[0];
     const doneStages = getSavedStages(currentM);
+    const roundNum = getMissionRound(currentM);
     continueMissionEmoji.textContent = currentM.emoji;
-    continueMissionMeta.textContent = `#${currentM.number} • ${doneStages}/${currentM.totalStages}`;
+    continueMissionMeta.textContent =
+      roundNum > 1
+        ? `#${currentM.number} 🔄${roundNum} • ${doneStages}/${currentM.totalStages}`
+        : `#${currentM.number} • ${doneStages}/${currentM.totalStages}`;
 
     if (state.streak >= 2) {
       quizStreakBadge.textContent = `🔥 ${state.streak}`;
@@ -147,6 +163,9 @@
   function renderVisualWord(word) {
     if (word.swatch) {
       return `<span class="color-swatch" style="background:${word.swatch}" aria-hidden="true"></span>`;
+    }
+    if (word.numBadge) {
+      return `<span class="num-visual-badge" aria-hidden="true">${word.emoji}</span>`;
     }
     return `<span class="word-emoji" aria-hidden="true">${word.emoji}</span>`;
   }
@@ -178,10 +197,8 @@
         const bend = i % 2 === 0 ? -16 : 16;
         d += ` Q ${midX} ${prev.y + bend} ${curr.x} ${curr.y}`;
       } else {
-        // עיקול נחש חלק בין השורות
         const edgeOffset = curr.x < wrapRect.width / 2 ? -55 : 55;
         const ctrlX = Math.max(18, Math.min(wrapRect.width - 18, prev.x + edgeOffset));
-        const midY = (prev.y + curr.y) / 2;
         d += ` C ${ctrlX} ${prev.y + 30}, ${ctrlX} ${curr.y - 30}, ${curr.x} ${curr.y}`;
       }
     }
@@ -204,7 +221,6 @@
     const activeProfile = Storage.getActiveProfile();
     missionsGrid.innerHTML = "";
 
-    // בונה נחש מתפתל של תמונות: 3 בשורה 1, 3 בשורה 2 (הפוכה), 3 בשורה 3, ו-10 ככתר בסוף
     const rowGroups = [
       { items: [0, 1, 2], reverse: false, final: false },
       { items: [3, 4, 5], reverse: true, final: false },
@@ -219,25 +235,30 @@
       group.items.forEach((idx) => {
         const mission = missions[idx];
         if (!mission) return;
-        const topic = getTopicForMission(mission);
+        const roundNum = getMissionRound(mission);
+        const waveWords = getMissionWordsForCurrentRound(mission);
         const doneStages = getSavedStages(mission);
-        const isCompleted = state.completedMissions.includes(mission.id);
+        const isCompletedOnce = state.completedMissions.includes(mission.id);
         const isCurrent = idx === state.currentMissionIndex;
         const pct = Math.round((doneStages / mission.totalStages) * 100);
-        const previewPics = topic.words.slice(0, 3).map((w) => w.emoji).join(" ");
+        const previewPics = waveWords
+          .slice(0, 3)
+          .map((w) => (w.numBadge ? `${w.emoji}` : w.emoji))
+          .join(" ");
 
         const card = document.createElement("button");
         card.type = "button";
         card.dataset.missionIdx = String(idx);
-        card.className = `mission-node ${isCurrent ? "current" : ""} ${isCompleted ? "completed" : ""} ${group.final ? "champion-node" : ""}`;
+        card.className = `mission-node ${isCurrent ? "current" : ""} ${isCompletedOnce ? "completed" : ""} ${group.final ? "champion-node" : ""}`;
         card.style.background = mission.bg;
-        card.setAttribute("aria-label", `משימה ${mission.number}: ${mission.he}`);
+        card.setAttribute("aria-label", `משימה ${mission.number}: ${mission.he} סבב ${roundNum}`);
         card.innerHTML = `
           ${isCurrent ? `<span class="node-player-pin" aria-hidden="true">${activeProfile.avatar}</span>` : ""}
           <span class="mission-num-badge">${mission.number}</span>
-          <span class="mission-state-icon" aria-hidden="true">${isCompleted ? "✅" : isCurrent ? "▶️" : "⭐".repeat(Math.min(3, Math.ceil(mission.difficulty / 2)))}</span>
+          <span class="mission-state-icon" aria-hidden="true">${isCompletedOnce ? "✅" : isCurrent ? "▶️" : "⭐".repeat(Math.min(3, Math.ceil(mission.difficulty / 2)))}</span>
           <span class="mission-emoji" aria-hidden="true">${mission.emoji}</span>
           <span class="mission-picture-strip" aria-hidden="true">${previewPics}</span>
+          ${roundNum > 1 ? `<span class="mission-round-pill">🔄${roundNum}</span>` : ""}
           <div class="mission-mini-bar">
             <div class="mission-mini-fill" style="width:${pct}%"></div>
           </div>
@@ -264,7 +285,7 @@
 
   function renderStageSnake(mission) {
     if (!stageSnakeTrack) return;
-    const topic = getTopicForMission(mission);
+    const waveWords = getMissionWordsForCurrentRound(mission);
     const activeProfile = Storage.getActiveProfile();
     stageSnakeTrack.innerHTML = "";
 
@@ -278,7 +299,8 @@
       const isDone = i < currentStageIndex;
       const isCurrent = i === currentStageIndex;
       const isLast = i === mission.totalStages - 1;
-      const wordPic = topic.words[i % topic.words.length].emoji;
+      const w = waveWords[i % waveWords.length];
+      const wordPic = w ? w.emoji : mission.emoji;
 
       const dot = document.createElement("span");
       dot.className = `stage-dot ${i % 2 === 0 ? "wave-up" : "wave-down"} ${isDone ? "done" : ""} ${isCurrent ? "current" : ""} ${isLast && !isDone && !isCurrent ? "goal" : ""}`;
@@ -296,9 +318,10 @@
 
   function updateMissionBanner() {
     const mission = getActiveMission();
+    const roundNum = getMissionRound(mission);
     missionBanner.style.background = mission.bg;
     activeMissionEmoji.textContent = mission.emoji;
-    activeMissionNum.textContent = `#${mission.number}`;
+    activeMissionNum.textContent = roundNum > 1 ? `#${mission.number} 🔄${roundNum}` : `#${mission.number}`;
     activeMissionDiff.textContent = "⭐".repeat(mission.difficulty);
 
     const shownStage = Math.min(currentStageIndex + 1, mission.totalStages);
@@ -351,9 +374,10 @@
   }
 
   function renderExplore() {
-    const topic = getTopicForMission(getActiveMission());
+    const mission = getActiveMission();
+    const waveWords = getMissionWordsForCurrentRound(mission);
     exploreGrid.innerHTML = "";
-    topic.words.forEach((word) => {
+    waveWords.forEach((word) => {
       const isMastered = state.masteredWords.includes(word.id);
       const isDiscovered = state.discoveredWords.includes(word.id);
 
@@ -395,118 +419,260 @@
     return copy;
   }
 
-  function getOptionCountForStage(mission, stageIdx) {
+  function getOptionCountForStage(mission, stageIdx, roundNum) {
     const [minOpt, maxOpt] = mission.optionRange || [3, 4];
+    const extra = roundNum >= 2 ? 1 : 0;
     const progressRatio = stageIdx / Math.max(1, mission.totalStages - 1);
-    if (progressRatio < 0.45) return minOpt;
-    return maxOpt;
+    const base = progressRatio < 0.45 ? minOpt : maxOpt;
+    return Math.min(6, base + extra);
   }
 
-  function getWordPoolForMission(mission) {
-    const topic = getTopicForMission(mission);
-    if (mission.number === 10) {
-      const all = [];
-      const seen = new Set();
-      topics.forEach((t) => {
-        t.words.forEach((w) => {
-          if (!seen.has(w.id)) {
-            seen.add(w.id);
-            all.push(w);
-          }
-        });
-      });
-      return all;
+  // מחליט על סוג האתגר בשלב:
+  // סבב 1: משימות מצא-את-התמונה קלאסיות
+  // סבב 2 (אחרי השלמה): מילים חדשות לגמרי באותו נושא + משימות כפולות (מצא 2 תמונות!)
+  // סבב 3+: גל מילים שלישי באותו נושא + משימות נכון/לא-נכון (✅/❌) ומשימות כפולות!
+  function chooseChallengeType(roundNum, stageIdx) {
+    if (roundNum <= 1) return "find";
+    if (roundNum === 2) {
+      return stageIdx % 2 === 1 ? "double" : "find";
     }
-    if (mission.number >= 5 && currentStageIndex >= 6 && currentStageIndex % 4 === 0) {
-      const prevTopic = topics[mission.number - 2];
-      if (prevTopic) {
-        return [...topic.words, ...prevTopic.words.slice(0, 3)];
-      }
+    const mod = stageIdx % 3;
+    if (mod === 0) return "yesno";
+    if (mod === 1) return "double";
+    return "find";
+  }
+
+  function speakCurrentChallenge(announceIntro) {
+    const mission = getActiveMission();
+    const roundNum = getMissionRound(mission);
+    if (!currentChallenge) return;
+
+    if (announceIntro) {
+      const first = currentChallenge.targets[0];
+      const second = currentChallenge.targets[1] || null;
+      Speech.speakMissionIntro(
+        mission.number,
+        mission.he,
+        mission.isTreasure,
+        first.en,
+        roundNum,
+        currentChallenge.type,
+        second ? second.en : null
+      );
+      return;
     }
-    return topic.words;
+
+    if (currentChallenge.type === "double") {
+      Speech.speakDoublePrompt(currentChallenge.targets[0].en, currentChallenge.targets[1].en);
+    } else if (currentChallenge.type === "yesno") {
+      Speech.speakYesNoPrompt(currentChallenge.targets[0].en);
+    } else {
+      Speech.speakQuizPrompt(currentChallenge.targets[0].en);
+    }
   }
 
   function startStage(announceIntro) {
     quizLocked = false;
     const mission = getActiveMission();
+    const roundNum = getMissionRound(mission);
     updateMissionBanner();
 
-    const pool = getWordPoolForMission(mission);
-    const candidates = pool.filter((w) => !currentQuizTarget || w.id !== currentQuizTarget.id);
-    currentQuizTarget = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
+    const pool = getMissionWordsForCurrentRound(mission);
+    const challengeType = chooseChallengeType(roundNum, currentStageIndex);
 
-    const optionCount = Math.min(getOptionCountForStage(mission, currentStageIndex), pool.length);
-    const distractors = shuffle(pool.filter((w) => w.id !== currentQuizTarget.id)).slice(0, optionCount - 1);
-    const options = shuffle([currentQuizTarget, ...distractors]);
-
+    yesNoSpotlight.classList.add("hidden");
+    yesNoSpotlight.innerHTML = "";
+    challengeModeBadge.classList.add("hidden");
     quizOptionsGrid.innerHTML = "";
-    quizOptionsGrid.classList.toggle("cols-3", options.length >= 5);
+    quizOptionsGrid.classList.remove("cols-3");
 
-    options.forEach((word) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "quiz-option";
-      btn.setAttribute("aria-label", word.he);
-      btn.innerHTML = renderVisualWord(word);
+    if (challengeType === "yesno" && pool.length >= 2) {
+      const spokenWord = pool[Math.floor(Math.random() * pool.length)];
+      const isMatch = Math.random() < 0.55;
+      const otherWords = pool.filter((w) => w.id !== spokenWord.id);
+      const shownWord = isMatch ? spokenWord : otherWords[Math.floor(Math.random() * otherWords.length)];
 
-      btn.addEventListener("click", () => handleQuizPick(word, btn));
-      quizOptionsGrid.appendChild(btn);
-    });
+      currentQuizTarget = spokenWord;
+      currentChallenge = {
+        type: "yesno",
+        targets: [spokenWord],
+        foundIds: [],
+        shownWord,
+        isMatch
+      };
+
+      challengeModeBadge.textContent = "✅ / ❌";
+      challengeModeBadge.classList.remove("hidden");
+      yesNoSpotlight.innerHTML = renderVisualWord(shownWord);
+      yesNoSpotlight.classList.remove("hidden");
+
+      const yesBtn = document.createElement("button");
+      yesBtn.type = "button";
+      yesBtn.className = "quiz-option yes-btn";
+      yesBtn.setAttribute("aria-label", "נכון");
+      yesBtn.textContent = "✅";
+      yesBtn.addEventListener("click", () => handleYesNoPick(true, yesBtn));
+
+      const noBtn = document.createElement("button");
+      noBtn.type = "button";
+      noBtn.className = "quiz-option no-btn";
+      noBtn.setAttribute("aria-label", "לא נכון");
+      noBtn.textContent = "❌";
+      noBtn.addEventListener("click", () => handleYesNoPick(false, noBtn));
+
+      quizOptionsGrid.appendChild(yesBtn);
+      quizOptionsGrid.appendChild(noBtn);
+    } else if (challengeType === "double" && pool.length >= 4) {
+      const shuffledPool = shuffle(pool);
+      const t1 = shuffledPool[0];
+      const t2 = shuffledPool[1];
+      const optionCount = Math.min(Math.max(4, getOptionCountForStage(mission, currentStageIndex, roundNum)), pool.length);
+      const distractors = shuffledPool.slice(2, optionCount);
+      const options = shuffle([t1, t2, ...distractors]);
+
+      currentQuizTarget = t1;
+      currentChallenge = {
+        type: "double",
+        targets: [t1, t2],
+        foundIds: []
+      };
+
+      challengeModeBadge.textContent = "✌️ 0/2";
+      challengeModeBadge.classList.remove("hidden");
+      quizOptionsGrid.classList.toggle("cols-3", options.length >= 5);
+
+      options.forEach((word) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-option";
+        btn.setAttribute("aria-label", word.he);
+        btn.innerHTML = renderVisualWord(word);
+        btn.addEventListener("click", () => handleDoublePick(word, btn));
+        quizOptionsGrid.appendChild(btn);
+      });
+    } else {
+      const candidates = pool.filter((w) => !currentQuizTarget || w.id !== currentQuizTarget.id);
+      const target = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
+      const optionCount = Math.min(getOptionCountForStage(mission, currentStageIndex, roundNum), pool.length);
+      const distractors = shuffle(pool.filter((w) => w.id !== target.id)).slice(0, optionCount - 1);
+      const options = shuffle([target, ...distractors]);
+
+      currentQuizTarget = target;
+      currentChallenge = {
+        type: "find",
+        targets: [target],
+        foundIds: []
+      };
+
+      quizOptionsGrid.classList.toggle("cols-3", options.length >= 5);
+      options.forEach((word) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-option";
+        btn.setAttribute("aria-label", word.he);
+        btn.innerHTML = renderVisualWord(word);
+        btn.addEventListener("click", () => handleSinglePick(word, btn));
+        quizOptionsGrid.appendChild(btn);
+      });
+    }
 
     if (announceIntro) {
-      Speech.speakMissionIntro(mission.number, mission.he, mission.isTreasure, currentQuizTarget.en);
+      speakCurrentChallenge(true);
     } else {
       setTimeout(() => {
-        if (activeMode === "mission" && currentQuizTarget) {
-          Speech.speakQuizPrompt(currentQuizTarget.en);
-        }
+        if (activeMode === "mission") speakCurrentChallenge(false);
       }, 200);
     }
   }
 
-  function handleQuizPick(pickedWord, btnEl) {
-    if (quizLocked) return;
-
+  function completeCurrentStage(masteredWordList, spokenEn, spokenHe) {
     const mission = getActiveMission();
+    quizLocked = true;
+    Speech.playSuccess();
 
-    if (pickedWord.id === currentQuizTarget.id) {
-      quizLocked = true;
-      btnEl.classList.add("correct");
-      Speech.playSuccess();
-
-      state.stars += 2;
-      state.streak += 1;
-      if (state.streak > state.bestStreak) {
-        state.bestStreak = state.streak;
+    state.stars += 2;
+    state.streak += 1;
+    if (state.streak > state.bestStreak) {
+      state.bestStreak = state.streak;
+    }
+    masteredWordList.forEach((w) => {
+      if (w && !state.masteredWords.includes(w.id)) {
+        state.masteredWords.push(w.id);
       }
-      if (!state.masteredWords.includes(pickedWord.id)) {
-        state.masteredWords.push(pickedWord.id);
+    });
+
+    currentStageIndex += 1;
+    state.missionStageProgress[mission.id] = currentStageIndex;
+    updateMissionBanner();
+
+    const missionFinished = currentStageIndex >= mission.totalStages;
+    if (missionFinished) {
+      stageProgressFill.style.width = "100%";
+      if (!state.completedMissions.includes(mission.id)) {
+        state.completedMissions.push(mission.id);
       }
+      // רק אחרי שסיימת את כל שלבי המשימה: מקדמים סבב חדש (מילים ומשימות חדשות!) ומאפסים שלבים לסבב הבא
+      const prevRound = getMissionRound(mission);
+      if (!state.missionRounds) state.missionRounds = {};
+      state.missionRounds[mission.id] = prevRound + 1;
+      state.missionStageProgress[mission.id] = 0;
 
-      currentStageIndex += 1;
-      const prevSaved = state.missionStageProgress[mission.id] || 0;
-      state.missionStageProgress[mission.id] = Math.max(prevSaved, currentStageIndex);
-      updateMissionBanner();
+      // מקבלים את מספר הכוכבים של המשימה בסיומה!
+      state.stars += mission.bonusStars;
+      const nextIdx = (activeMissionIdx + 1) % missions.length;
+      state.currentMissionIndex = nextIdx;
+      persist();
 
-      const missionFinished = currentStageIndex >= mission.totalStages;
-      if (missionFinished) {
-        stageProgressFill.style.width = "100%";
-        if (!state.completedMissions.includes(mission.id)) {
-          state.completedMissions.push(mission.id);
+      setTimeout(() => showMissionCompleteAndAutoAdvance(mission, nextIdx), 550);
+    } else {
+      persist();
+      Speech.speakQuizSuccess(spokenEn, spokenHe, () => {
+        if (activeMode === "mission" && !missionScreen.classList.contains("hidden")) {
+          startStage(false);
         }
-        state.stars += mission.bonusStars;
-        const nextIdx = (activeMissionIdx + 1) % missions.length;
-        state.currentMissionIndex = nextIdx;
-        persist();
+      });
+    }
+  }
 
-        setTimeout(() => showMissionCompleteAndAutoAdvance(mission, nextIdx), 550);
+  function handleSinglePick(pickedWord, btnEl) {
+    if (quizLocked || !currentChallenge) return;
+    const target = currentChallenge.targets[0];
+    if (pickedWord.id === target.id) {
+      btnEl.classList.add("correct");
+      completeCurrentStage([pickedWord], pickedWord.en, pickedWord.he);
+    } else {
+      btnEl.classList.add("wrong");
+      Speech.playTryAgain();
+      state.streak = 0;
+      persist();
+      setTimeout(() => {
+        btnEl.classList.remove("wrong");
+        if (activeMode === "mission") Speech.speakQuizRetry(target.en);
+      }, 500);
+    }
+  }
+
+  function handleDoublePick(pickedWord, btnEl) {
+    if (quizLocked || !currentChallenge) return;
+    const isTarget = currentChallenge.targets.some((t) => t.id === pickedWord.id);
+    if (isTarget) {
+      if (currentChallenge.foundIds.includes(pickedWord.id)) return;
+      currentChallenge.foundIds.push(pickedWord.id);
+      btnEl.classList.add("picked-one");
+      challengeModeBadge.textContent = `✌️ ${currentChallenge.foundIds.length}/2`;
+
+      if (currentChallenge.foundIds.length >= 2) {
+        btnEl.classList.add("correct");
+        completeCurrentStage(currentChallenge.targets, pickedWord.en, pickedWord.he);
       } else {
-        persist();
-        Speech.speakQuizSuccess(pickedWord.en, pickedWord.he, () => {
-          if (activeMode === "mission" && !missionScreen.classList.contains("hidden")) {
-            startStage(false);
-          }
-        });
+        Speech.playPop();
+        const remaining = currentChallenge.targets.find((t) => !currentChallenge.foundIds.includes(t.id));
+        if (remaining) {
+          Speech.speakHebrew(`יפה! עכשיו מצא גם את`);
+          setTimeout(() => {
+            if (!quizLocked && activeMode === "mission") Speech.speakQuizPrompt(remaining.en);
+          }, 900);
+        }
       }
     } else {
       btnEl.classList.add("wrong");
@@ -515,21 +681,42 @@
       persist();
       setTimeout(() => {
         btnEl.classList.remove("wrong");
-        if (activeMode === "mission" && currentQuizTarget) {
-          Speech.speakQuizRetry(currentQuizTarget.en);
-        }
+        if (activeMode === "mission") speakCurrentChallenge(false);
+      }, 500);
+    }
+  }
+
+  function handleYesNoPick(pickedYes, btnEl) {
+    if (quizLocked || !currentChallenge) return;
+    const isRight = pickedYes === currentChallenge.isMatch;
+    if (isRight) {
+      btnEl.classList.add("correct");
+      const w = currentChallenge.shownWord;
+      completeCurrentStage([w], w.en, w.he);
+    } else {
+      btnEl.classList.add("wrong");
+      Speech.playTryAgain();
+      state.streak = 0;
+      persist();
+      setTimeout(() => {
+        btnEl.classList.remove("wrong");
+        if (activeMode === "mission") speakCurrentChallenge(false);
       }, 500);
     }
   }
 
   function showMissionCompleteAndAutoAdvance(finishedMission, nextIdx) {
     const nextMission = missions[nextIdx];
+    const nextRound = getMissionRound(nextMission);
     const hasNext = activeMissionIdx + 1 < missions.length;
 
     Speech.playTrophy();
     celebrateEmoji.textContent = finishedMission.emoji;
     celebrateBonus.textContent = `+${finishedMission.bonusStars} ⭐`;
-    nextMissionPreview.textContent = `⏭️ ${nextMission.emoji} #${nextMission.number}`;
+    nextMissionPreview.textContent =
+      nextRound > 1
+        ? `⏭️ ${nextMission.emoji} #${nextMission.number} 🔄${nextRound}`
+        : `⏭️ ${nextMission.emoji} #${nextMission.number}`;
     nextAutoFill.style.transition = "none";
     nextAutoFill.style.width = "0%";
     missionCompleteOverlay.classList.remove("hidden");
@@ -576,6 +763,14 @@
     });
   }
 
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   function renderProfilesList() {
     const profiles = Storage.getProfiles();
     const active = Storage.getActiveProfile();
@@ -618,14 +813,6 @@
       row.appendChild(editBtn);
       profilesList.appendChild(row);
     });
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
   }
 
   function openProfilesModal() {
@@ -713,7 +900,6 @@
     Speech.speakHebrew(`ברוך הבא ${res.profile.name}! כל ההישגים והכוכבים שלך יישמרו תחת השם שלך.`);
   });
 
-  // תמיכה אופציונלית בהכתבת השם בקול אם הדפדפן תומך
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SpeechRec) {
     voiceNameBtn.classList.remove("hidden");
@@ -729,12 +915,8 @@
           const spoken = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
           if (spoken) profileNameInput.value = spoken.trim().slice(0, 18);
         };
-        rec.onend = () => {
-          voiceNameBtn.textContent = "🎤";
-        };
-        rec.onerror = () => {
-          voiceNameBtn.textContent = "🎤";
-        };
+        rec.onend = () => { voiceNameBtn.textContent = "🎤"; };
+        rec.onerror = () => { voiceNameBtn.textContent = "🎤"; };
         rec.start();
       } catch (e) {
         voiceNameBtn.textContent = "🎤";
@@ -778,11 +960,13 @@
     const profile = Storage.getActiveProfile();
     if (!homeScreen.classList.contains("hidden")) {
       const cur = missions[state.currentMissionIndex] || missions[0];
-      Speech.speakHebrew(`שלום ${profile.name}! יש כאן עשר משימות מדורגות באנגלית. לחץ על הכפתור הירוק כדי להמשיך במשימה מספר ${cur.number}, בנושא ${cur.he}.`);
+      const roundNum = getMissionRound(cur);
+      const roundTxt = roundNum > 1 ? ` בסבב החדש מספר ${roundNum}` : "";
+      Speech.speakHebrew(`שלום ${profile.name}! לחץ על הכפתור הירוק כדי להמשיך במשימה מספר ${cur.number}, בנושא ${cur.he}${roundTxt}.`);
     } else if (activeMode === "explore") {
       Speech.speakHebrew("לחץ על כל תמונה כדי לשמוע איך אומרים אותה באנגלית.");
-    } else if (currentQuizTarget) {
-      Speech.speakQuizPrompt(currentQuizTarget.en);
+    } else if (currentChallenge) {
+      speakCurrentChallenge(false);
     }
   }
 
@@ -840,9 +1024,7 @@
 
   quizReplayBtn.addEventListener("click", () => {
     Speech.playPop();
-    if (currentQuizTarget) {
-      Speech.speakQuizPrompt(currentQuizTarget.en);
-    }
+    speakCurrentChallenge(false);
   });
 
   achievementsBtn.addEventListener("click", openAchievements);
@@ -862,7 +1044,6 @@
     });
   }
 
-  // אתחול
   Speech.setEnabled(state.soundEnabled);
   updateHud();
   renderHome();

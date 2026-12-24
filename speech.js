@@ -190,17 +190,48 @@
     ]);
   }
 
-  function speakMissionIntro(missionNum, topicHe, isTreasure, firstWordEn) {
-    const intro = isTreasure
-      ? `משימת אוצר מספר ${missionNum}! נושא ${topicHe}!`
-      : `משימה מספר ${missionNum}! נושא ${topicHe}!`;
+  function speakMissionIntro(missionNum, topicHe, isTreasure, firstWordEn, roundNum = 1, challengeType = "find", extraWordEn = null) {
+    let intro = "";
+    if (roundNum > 1) {
+      intro = `משימה חדשה מספר ${missionNum}! סבב ${roundNum} בנושא ${topicHe}, עם מילים חדשות!`;
+    } else if (isTreasure) {
+      intro = `משימת אוצר מספר ${missionNum}! נושא ${topicHe}!`;
+    } else {
+      intro = `משימה מספר ${missionNum}! נושא ${topicHe}!`;
+    }
 
-    const queue = [{ text: intro, lang: "he-IL", rate: 0.92, pauseAfter: 320 }];
+    const queue = [{ text: intro, lang: "he-IL", rate: 0.92, pauseAfter: 300 }];
     if (firstWordEn) {
-      queue.push({ text: "איפה התמונה של:", lang: "he-IL", rate: 0.92, pauseAfter: 240 });
-      queue.push({ text: firstWordEn, lang: "en-US", rate: 0.72, pauseAfter: 100 });
+      if (challengeType === "double" && extraWordEn) {
+        queue.push({ text: "משימה כפולה! מצא שתי תמונות:", lang: "he-IL", rate: 0.92, pauseAfter: 220 });
+        queue.push({ text: firstWordEn, lang: "en-US", rate: 0.72, pauseAfter: 220 });
+        queue.push({ text: "וגם", lang: "he-IL", rate: 0.94, pauseAfter: 200 });
+        queue.push({ text: extraWordEn, lang: "en-US", rate: 0.72, pauseAfter: 100 });
+      } else if (challengeType === "yesno") {
+        queue.push({ text: "נכון או לא נכון? האם זאת התמונה של:", lang: "he-IL", rate: 0.92, pauseAfter: 240 });
+        queue.push({ text: firstWordEn, lang: "en-US", rate: 0.72, pauseAfter: 100 });
+      } else {
+        queue.push({ text: "איפה התמונה של:", lang: "he-IL", rate: 0.92, pauseAfter: 240 });
+        queue.push({ text: firstWordEn, lang: "en-US", rate: 0.72, pauseAfter: 100 });
+      }
     }
     speakQueue(queue);
+  }
+
+  function speakDoublePrompt(enWord1, enWord2) {
+    speakQueue([
+      { text: "מצא את שתי התמונות:", lang: "he-IL", rate: 0.92, pauseAfter: 220 },
+      { text: enWord1, lang: "en-US", rate: 0.72, pauseAfter: 220 },
+      { text: "וגם", lang: "he-IL", rate: 0.94, pauseAfter: 200 },
+      { text: enWord2, lang: "en-US", rate: 0.72, pauseAfter: 100 }
+    ]);
+  }
+
+  function speakYesNoPrompt(enWord) {
+    speakQueue([
+      { text: "האם זאת התמונה של:", lang: "he-IL", rate: 0.92, pauseAfter: 240 },
+      { text: enWord, lang: "en-US", rate: 0.72, pauseAfter: 120 }
+    ]);
   }
 
   function speakQuizSuccess(enWord, heWord, onComplete) {
@@ -248,6 +279,8 @@
     speakHebrew,
     speakWordPair,
     speakQuizPrompt,
+    speakDoublePrompt,
+    speakYesNoPrompt,
     speakMissionIntro,
     speakQuizSuccess,
     speakQuizRetry,

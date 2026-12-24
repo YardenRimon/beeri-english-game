@@ -14,6 +14,7 @@
       masteredWords: [],
       completedMissions: [],
       missionStageProgress: {},
+      missionRounds: {}, // { [missionId]: מספר הפעמים שהמשימה הושלמה — קובע את הסבב הבא (מילים ואתגרים חדשים) }
       currentMissionIndex: 0,
       unlockedAchievements: {},
       soundEnabled: true,
@@ -35,6 +36,10 @@
       missionStageProgress:
         parsed.missionStageProgress && typeof parsed.missionStageProgress === "object"
           ? parsed.missionStageProgress
+          : {},
+      missionRounds:
+        parsed.missionRounds && typeof parsed.missionRounds === "object"
+          ? parsed.missionRounds
           : {},
       currentMissionIndex:
         typeof parsed.currentMissionIndex === "number" && parsed.currentMissionIndex >= 0
