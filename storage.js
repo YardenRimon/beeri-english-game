@@ -1,17 +1,19 @@
-// שמירת התקדמות, שלבים בכל משימה והישגים מקומיים ב-localStorage (תאימות מלאה אחורה)
+// מערכת ניהול פרופילים ושמירת התקדמות נפרדת לכל שחקן ב-localStorage (עם העברה אוטומטית של ההתקדמות הקיימת)
 (function () {
-  const STORAGE_KEY = "beeri_english_progress_v1";
+  const LEGACY_STORAGE_KEY = "beeri_english_progress_v1";
+  const PROFILES_STORAGE_KEY = "beeri_english_profiles_v1";
+  const AVATARS = ["🦁", "🦊", "🦄", "🐼", "🦖", "🐸", "🐱", "🐶", "🚀", "⚽", "👑", "🦋"];
 
-  function getDefaultState() {
+  function getDefaultProgress() {
     return {
-      version: 3,
+      version: 4,
       stars: 0,
       streak: 0,
       bestStreak: 0,
       discoveredWords: [],
       masteredWords: [],
       completedMissions: [],
-      missionStageProgress: {}, // { [missionId]: מספר השלבים שהושלמו במשימה }
+      missionStageProgress: {},
       currentMissionIndex: 0,
       unlockedAchievements: {},
       soundEnabled: true,
@@ -20,44 +22,163 @@
     };
   }
 
-  function loadState() {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return getDefaultState();
-      const parsed = JSON.parse(raw);
-      return {
-        ...getDefaultState(),
-        ...parsed,
-        version: 3,
-        discoveredWords: Array.isArray(parsed.discoveredWords) ? parsed.discoveredWords : [],
-        masteredWords: Array.isArray(parsed.masteredWords) ? parsed.masteredWords : [],
-        completedMissions: Array.isArray(parsed.completedMissions) ? parsed.completedMissions : [],
-        missionStageProgress:
-          parsed.missionStageProgress && typeof parsed.missionStageProgress === "object"
-            ? parsed.missionStageProgress
-            : {},
-        currentMissionIndex:
-          typeof parsed.currentMissionIndex === "number" && parsed.currentMissionIndex >= 0
-            ? parsed.currentMissionIndex
-            : 0,
-        unlockedAchievements:
-          parsed.unlockedAchievements && typeof parsed.unlockedAchievements === "object"
-            ? parsed.unlockedAchievements
-            : {}
-      };
-    } catch (e) {
-      return getDefaultState();
-    }
+  function normalizeProgress(parsed) {
+    const base = getDefaultProgress();
+    if (!parsed || typeof parsed !== "object") return base;
+    return {
+      ...base,
+      ...parsed,
+      version: 4,
+      discoveredWords: Array.isArray(parsed.discoveredWords) ? parsed.discoveredWords : [],
+      masteredWords: Array.isArray(parsed.masteredWords) ? parsed.masteredWords : [],
+      completedMissions: Array.isArray(parsed.completedMissions) ? parsed.completedMissions : [],
+      missionStageProgress:
+        parsed.missionStageProgress && typeof parsed.missionStageProgress === "object"
+          ? parsed.missionStageProgress
+          : {},
+      currentMissionIndex:
+        typeof parsed.currentMissionIndex === "number" && parsed.currentMissionIndex >= 0
+          ? parsed.currentMissionIndex
+          : 0,
+      unlockedAchievements:
+        parsed.unlockedAchievements && typeof parsed.unlockedAchievements === "object"
+          ? parsed.unlockedAchievements
+          : {}
+    };
   }
 
-  function saveState(state) {
+  function makeId() {
+    return "p_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+  }
+
+  function loadStore() {
     try {
-      state.updatedAt = Date.now();
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const raw = window.localStorage.getItem(PROFILES_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+          parsed.profiles = parsed.profiles.map((p, idx) => ({
+            id: p.id || makeId(),
+            name: (p.name || `שחקן ${idx + 1}`).trim(),
+            avatar: p.avatar || AVATARS[idx % AVATARS.length],
+            createdAt: p.createdAt || Date.now(),
+            progress: normalizeProgress(p.progress)
+          }));
+          if (!parsed.profiles.some((p) => p.id === parsed.activeProfileId)) {
+            parsed.activeProfileId = parsed.profiles[0].id;
+          }
+          return parsed;
+        }
+      }
+    } catch (e) {
+      // ממשיך להגירה או ברירת מחדל
+    }
+
+    // הגירה אוטומטית מהשמירה הקודמת כדי שאף כוכב או הישג לא יאבד
+    let migratedProgress = getDefaultProgress();
+    try {
+      const legacyRaw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacyRaw) {
+        migratedProgress = normalizeProgress(JSON.parse(legacyRaw));
+      }
+    } catch (e) {
+      // מתעלם משגיאת פיענוח
+    }
+
+    const firstId = makeId();
+    const store = {
+      version: 1,
+      activeProfileId: firstId,
+      profiles: [
+        {
+          id: firstId,
+          name: "שחקן 1",
+          avatar: "🦁",
+          createdAt: Date.now(),
+          progress: migratedProgress
+        }
+      ]
+    };
+    saveStore(store);
+    return store;
+  }
+
+  function saveStore(store) {
+    try {
+      window.localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(store));
       return true;
     } catch (e) {
       return false;
     }
+  }
+
+  let store = loadStore();
+
+  function getProfiles() {
+    return store.profiles;
+  }
+
+  function getActiveProfile() {
+    return store.profiles.find((p) => p.id === store.activeProfileId) || store.profiles[0];
+  }
+
+  function loadState() {
+    return getActiveProfile().progress;
+  }
+
+  function saveState(progress) {
+    const active = getActiveProfile();
+    progress.updatedAt = Date.now();
+    active.progress = progress;
+    return saveStore(store);
+  }
+
+  function isNameTaken(name, excludeProfileId = null) {
+    const clean = (name || "").trim().toLowerCase();
+    if (!clean) return false;
+    return store.profiles.some(
+      (p) => p.id !== excludeProfileId && p.name.trim().toLowerCase() === clean
+    );
+  }
+
+  function createProfile(name, avatar) {
+    const cleanName = (name || "").trim();
+    if (!cleanName) return { ok: false, reason: "empty" };
+    if (isNameTaken(cleanName)) return { ok: false, reason: "duplicate" };
+
+    const newProfile = {
+      id: makeId(),
+      name: cleanName,
+      avatar: avatar || AVATARS[store.profiles.length % AVATARS.length],
+      createdAt: Date.now(),
+      progress: getDefaultProgress()
+    };
+    store.profiles.push(newProfile);
+    store.activeProfileId = newProfile.id;
+    saveStore(store);
+    return { ok: true, profile: newProfile };
+  }
+
+  function updateProfile(profileId, name, avatar) {
+    const cleanName = (name || "").trim();
+    if (!cleanName) return { ok: false, reason: "empty" };
+    if (isNameTaken(cleanName, profileId)) return { ok: false, reason: "duplicate" };
+
+    const target = store.profiles.find((p) => p.id === profileId);
+    if (!target) return { ok: false, reason: "not_found" };
+
+    target.name = cleanName;
+    if (avatar) target.avatar = avatar;
+    saveStore(store);
+    return { ok: true, profile: target };
+  }
+
+  function switchProfile(profileId) {
+    const target = store.profiles.find((p) => p.id === profileId);
+    if (!target) return null;
+    store.activeProfileId = target.id;
+    saveStore(store);
+    return target;
   }
 
   function checkAndUnlockAchievements(state) {
@@ -76,10 +197,17 @@
   }
 
   window.GameStorage = {
-    STORAGE_KEY,
+    AVATARS,
+    PROFILES_STORAGE_KEY,
+    getProfiles,
+    getActiveProfile,
+    createProfile,
+    updateProfile,
+    switchProfile,
+    isNameTaken,
     loadState,
     saveState,
     checkAndUnlockAchievements,
-    getDefaultState
+    getDefaultState: getDefaultProgress
   };
 })();

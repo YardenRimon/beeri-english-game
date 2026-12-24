@@ -7,19 +7,23 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="אנגלית לילדים" />
-  <meta name="description" content="הרפתקת האנגלית — 10 משימות עם 10 עד 20 שלבים לכל משימה, קול ברור בעברית, בלי צורך בקריאה ועם שמירת הישגים" />
+  <meta name="description" content="הרפתקת האנגלית — 10 משימות מדורגות, פרופילי שחקנים אישיים, קול ברור בעברית ושמירת הישגים" />
   <title>הרפתקת האנגלית</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <link rel="manifest" href="manifest.json?v=3" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="manifest" href="manifest.json?v=4" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- סרגל עליון ויזואלי -->
+    <!-- סרגל עליון ויזואלי: פרופיל שחקן, בית, כוכבים, הישגים וצליל -->
     <header class="top-bar">
       <div class="bar-group">
         <button id="homeBtn" class="circle-btn hidden" type="button" aria-label="חזרה הביתה">🏠</button>
+        <button id="profileSwitcherBtn" class="pill-stat profile-pill" type="button" aria-label="החלפת שחקן או שם משתמש">
+          <span id="activeAvatarBadge" class="profile-avatar-icon">🦁</span>
+          <span id="activePlayerName" class="profile-name-text">שחקן 1</span>
+        </button>
         <button id="welcomeVoiceBtn" class="circle-btn accent-btn" type="button" aria-label="שמע הסבר">🔊</button>
       </div>
 
@@ -49,17 +53,21 @@
         <button id="continueMissionBtn" class="continue-mission-btn" type="button" aria-label="המשך למשימה הבאה">
           <span class="play-icon">▶️</span>
           <span id="continueMissionEmoji" class="continue-emoji">🦁</span>
-          <span id="continueMissionMeta" class="continue-meta">1 • 0/10</span>
+          <span id="continueMissionMeta" class="continue-meta">#1 • 0/10</span>
         </button>
       </section>
 
-      <!-- מפת 10 המשימות המדורגות -->
-      <section id="missionsGrid" class="missions-grid" aria-label="מפת עשר המשימות"></section>
+      <!-- מפת נחש של 10 המשימות — תמונות אחת ליד השנייה במסלול מתפתל -->
+      <section class="snake-map-card" aria-label="מסלול נחש של עשר המשימות">
+        <div id="missionsSnakeWrap" class="missions-snake-wrap">
+          <svg id="missionsPathSvg" class="missions-path-svg" aria-hidden="true"></svg>
+          <div id="missionsGrid" class="missions-snake-grid"></div>
+        </div>
+      </section>
     </main>
 
     <!-- מסך משימה פעילה -->
     <main id="missionScreen" class="screen hidden">
-      <!-- פס התקדמות שלבי המשימה (10 / 15 / 20 שלבים) -->
       <section class="mission-banner" id="missionBanner">
         <div class="mission-banner-top">
           <div class="mission-id-pill">
@@ -69,12 +77,14 @@
           </div>
           <div id="stageCounterPill" class="stage-counter-pill">1 / 10</div>
         </div>
+        <div class="stage-snake-scroll" id="stageSnakeScroll" aria-label="נחש השלבים במשימה">
+          <div id="stageSnakeTrack" class="stage-snake-track"></div>
+        </div>
         <div class="stage-progress-track" aria-label="התקדמות שלבים במשימה">
           <div id="stageProgressFill" class="stage-progress-fill" style="width: 0%"></div>
         </div>
       </section>
 
-      <!-- מעבר בין משחק משימה (🎯) להקשבה והיכרות עם המילים (👂) -->
       <div class="mode-switcher" role="tablist" aria-label="מצב משימה או הקשבה">
         <button id="modeMissionBtn" class="mode-btn active" type="button" aria-label="שחק במשימה">
           <span class="mode-icon">🎯</span>
@@ -86,7 +96,6 @@
         </button>
       </div>
 
-      <!-- מצב משימה עם מעבר אוטומטי משלב לשלב וממשימה למשימה -->
       <section id="quizView" class="activity-view">
         <div class="quiz-prompt-box">
           <button id="quizReplayBtn" class="big-speaker-btn" type="button" aria-label="שמע שוב את המילה">
@@ -97,7 +106,6 @@
         <div id="quizOptionsGrid" class="quiz-grid"></div>
       </section>
 
-      <!-- מצב הקשבה חופשית למילות המשימה -->
       <section id="exploreView" class="activity-view hidden">
         <div id="exploreGrid" class="cards-grid"></div>
       </section>
@@ -116,6 +124,53 @@
       </div>
     </div>
 
+    <!-- חלון בחירת שחקן / יצירת שם משתמש חדש -->
+    <div id="profilesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="בחירת שחקן">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <span class="modal-title-icon">👥</span>
+            <button id="profilesHelpBtn" class="circle-btn small-btn accent-btn" type="button" aria-label="הסבר קולי על שחקנים">🔊</button>
+          </div>
+          <button id="closeProfilesBtn" class="circle-btn" type="button" aria-label="סגור">✖️</button>
+        </div>
+
+        <!-- רשימת כל השחקנים הקיימים -->
+        <div id="profilesList" class="profiles-list"></div>
+
+        <!-- כפתור פתיחת טופס שחקן חדש -->
+        <button id="openNewProfileFormBtn" class="add-player-btn" type="button" aria-label="הוסף שחקן חדש">
+          <span>➕</span>
+          <span>שחקן חדש</span>
+        </button>
+
+        <!-- טופס יצירה / עריכת שחקן (דמות + שם משתמש ייחודי + הקלטה קולית לשם) -->
+        <form id="profileForm" class="profile-form hidden">
+          <div id="avatarPickerGrid" class="avatar-picker-grid" aria-label="בחר דמות"></div>
+
+          <div class="name-input-row">
+            <input
+              id="profileNameInput"
+              class="profile-name-input"
+              type="text"
+              maxlength="18"
+              placeholder="שם משתמש..."
+              autocomplete="off"
+              required
+            />
+            <button id="voiceNameBtn" class="circle-btn small-btn accent-btn hidden" type="button" aria-label="אמור את השם בקול">🎤</button>
+          </div>
+
+          <div id="profileFormError" class="form-error hidden" role="alert"></div>
+
+          <div class="form-actions">
+            <button id="saveProfileBtn" class="save-player-btn" type="submit">✅ שמור</button>
+            <button id="cancelProfileFormBtn" class="cancel-player-btn" type="button">ביטול</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- חלון מדף ההישגים -->
     <div id="achievementsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="מדף ההישגים">
       <div class="modal-card">
@@ -130,13 +185,13 @@
     <!-- הודעת הישג חדש קופצת -->
     <div id="achievementToast" class="toast hidden" role="status" aria-live="polite">
       <span id="toastEmoji" class="toast-emoji">🌟</span>
-      <span class="toast-sparkle">✨🏆✨</span>
+      <span id="toastStars" class="toast-sparkle">✨🏆✨</span>
     </div>
   </div>
 
-  <script src="data.js?v=3"></script>
-  <script src="storage.js?v=3"></script>
-  <script src="speech.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="data.js?v=4"></script>
+  <script src="storage.js?v=4"></script>
+  <script src="speech.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
