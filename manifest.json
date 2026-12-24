@@ -1,0 +1,22 @@
+{
+  "name": "הרפתקת האנגלית",
+  "short_name": "אנגלית לילדים",
+  "description": "משחק לימוד אנגלית בעברית לילדים בכיתה א' — ויזואלי, קולי ועם שמירת הישגים",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#4f46e5",
+  "theme_color": "#4f46e5",
+  "lang": "he",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

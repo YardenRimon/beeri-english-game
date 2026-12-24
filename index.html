@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="אנגלית לילדים" />
+  <meta name="description" content="הרפתקת האנגלית — משחק לימוד אנגלית בעברית לילדים בכיתה א' ללא צורך בקריאה, עם קול, תמונות ושמירת הישגים" />
+  <title>הרפתקת האנגלית</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="manifest" href="manifest.json?v=1" />
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- סרגל עליון ויזואלי: בית, כוכבים, הישגים וצליל -->
+    <header class="top-bar">
+      <div class="bar-group">
+        <button id="homeBtn" class="circle-btn hidden" type="button" aria-label="חזרה הביתה">🏠</button>
+        <button id="welcomeVoiceBtn" class="circle-btn accent-btn" type="button" aria-label="שמע הסבר">🔊</button>
+      </div>
+
+      <div class="bar-group">
+        <div class="pill-stat star-pill" aria-label="כוכבים">
+          <span class="pill-icon">⭐</span>
+          <span id="starsCount" class="pill-value">0</span>
+        </div>
+
+        <button id="achievementsBtn" class="pill-stat trophy-pill" type="button" aria-label="מדף ההישגים">
+          <span class="pill-icon">🏆</span>
+          <span id="achievementsCount" class="pill-value">0/6</span>
+        </button>
+
+        <button id="soundToggleBtn" class="circle-btn" type="button" aria-label="הפעלת צליל">🔊</button>
+      </div>
+    </header>
+
+    <!-- מסך בית: בחירת נושא באמצעות תמונות גדולות בלבד -->
+    <main id="homeScreen" class="screen">
+      <section class="hero-card">
+        <button id="mascotSpeakBtn" class="mascot-btn" type="button" aria-label="שמע ברכה">
+          <span class="mascot-face">🦉</span>
+          <span class="mascot-wave">🔊</span>
+        </button>
+        <div class="hero-visual-title">
+          <span class="abc-badge">ABC</span>
+          <span class="progress-badge" id="homeMasteredBadge">✨ 0/24</span>
+        </div>
+      </section>
+
+      <section id="topicsGrid" class="topics-grid" aria-label="בחירת נושא"></section>
+    </main>
+
+    <!-- מסך פעילות לנושא נבחר: מצב גילוי קולי או משחק זיהוי -->
+    <main id="topicScreen" class="screen hidden">
+      <div class="mode-switcher" role="tablist" aria-label="בחירת מצב משחק">
+        <button id="modeExploreBtn" class="mode-btn active" type="button" aria-label="הקשב וגלה">
+          <span class="mode-icon">👂</span>
+          <span class="mode-dots">🔊</span>
+        </button>
+        <button id="modeQuizBtn" class="mode-btn" type="button" aria-label="שחק ומצא">
+          <span class="mode-icon">🎯</span>
+          <span class="mode-dots">⭐</span>
+        </button>
+      </div>
+
+      <!-- מצב 1: הקשב וגלה — לוחצים על תמונה ושומעים באנגלית ובעברית -->
+      <section id="exploreView" class="activity-view">
+        <div id="exploreGrid" class="cards-grid"></div>
+      </section>
+
+      <!-- מצב 2: מצא את התמונה — שומעים מילה באנגלית ולוחצים על התמונה הנכונה -->
+      <section id="quizView" class="activity-view hidden">
+        <div class="quiz-prompt-box">
+          <button id="quizReplayBtn" class="big-speaker-btn" type="button" aria-label="שמע שוב את המילה">
+            <span class="speaker-emoji">🔊</span>
+          </button>
+          <div id="quizStreakBadge" class="streak-chip hidden">🔥 0</div>
+        </div>
+        <div id="quizOptionsGrid" class="quiz-grid"></div>
+      </section>
+    </main>
+
+    <!-- חלון מדף ההישגים (נשמר אוטומטית בין הפעלות) -->
+    <div id="achievementsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="מדף ההישגים">
+      <div class="modal-card">
+        <div class="modal-header">
+          <span class="modal-title-icon">🏆</span>
+          <button id="closeAchievementsBtn" class="circle-btn" type="button" aria-label="סגור">✖️</button>
+        </div>
+        <div id="achievementsGrid" class="achievements-grid"></div>
+      </div>
+    </div>
+
+    <!-- הודעת הישג חדש קופצת -->
+    <div id="achievementToast" class="toast hidden" role="status" aria-live="polite">
+      <span id="toastEmoji" class="toast-emoji">🌟</span>
+      <span id="toastStars" class="toast-sparkle">✨🏆✨</span>
+    </div>
+  </div>
+
+  <script src="data.js?v=1"></script>
+  <script src="storage.js?v=1"></script>
+  <script src="speech.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
