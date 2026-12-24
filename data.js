@@ -285,31 +285,63 @@
     ]
   ];
 
-  // ===== משימה 3: צלילי אותיות ABC מותאם לכיתה א' (עם soundGroup למניעת התנגשות צלילים ו-heSound מדויק בלי לגלות את התשובה!) =====
+  // ===== משימה 3: צלילי אותיות ABC מלא (A עד Z, שני גלים!) עם סינון לפי אות מקסימלית שנבחרה =====
   const phonicsWaves = [
     [
-      { letter: "A", soundGroup: "ae", heSound: "בצליל אָה", id: "apple", emoji: "🍎", en: "Apple", he: "תפוח" },
+      { letter: "A", soundGroup: "ae", heSound: "בצליל אַה", id: "apple", emoji: "🍎", en: "Apple", he: "תפוח" },
       { letter: "B", soundGroup: "b", heSound: "בצליל בְּ", id: "ball", emoji: "⚽", en: "Ball", he: "כדור" },
       { letter: "C", soundGroup: "k", heSound: "בצליל קְ", id: "cat", emoji: "🐱", en: "Cat", he: "חתול" },
       { letter: "D", soundGroup: "d", heSound: "בצליל דְּ", id: "dog", emoji: "🐶", en: "Dog", he: "כלב" },
       { letter: "E", soundGroup: "ae", heSound: "בצליל אֶה", id: "elephant", emoji: "🐘", en: "Elephant", he: "פיל" },
       { letter: "F", soundGroup: "f", heSound: "בצליל פְֿ, כמו פ רפה", id: "fish", emoji: "🐟", en: "Fish", he: "דג" },
+      { letter: "G", soundGroup: "g", heSound: "בצליל גְּ", id: "grapes", emoji: "🍇", en: "Grapes", he: "ענבים" },
       { letter: "H", soundGroup: "h", heSound: "בצליל הְ", id: "hat", emoji: "🧢", en: "Hat", he: "כובע" },
+      { letter: "I", soundGroup: "i", heSound: "בצליל אִי", id: "icecream", emoji: "🍦", en: "Ice cream", he: "גלידה" },
+      { letter: "J", soundGroup: "j", heSound: "בצליל ג׳", id: "juice", emoji: "🧃", en: "Juice", he: "מיץ" },
+      { letter: "K", soundGroup: "k", heSound: "בצליל קְ", id: "key", emoji: "🔑", en: "Key", he: "מפתח" },
       { letter: "L", soundGroup: "l", heSound: "בצליל לְ", id: "lion", emoji: "🦁", en: "Lion", he: "אריה" },
       { letter: "M", soundGroup: "m", heSound: "בצליל מְ", id: "moon", emoji: "🌙", en: "Moon", he: "ירח" },
-      { letter: "S", soundGroup: "s", heSound: "בצליל סְ", id: "sun", emoji: "☀️", en: "Sun", he: "שמש" }
+      { letter: "N", soundGroup: "n", heSound: "בצליל נְ", id: "nose", emoji: "👃", en: "Nose", he: "אף" },
+      { letter: "O", soundGroup: "o", heSound: "בצליל אוֹ", id: "orange_fruit", emoji: "🍊", en: "Orange", he: "תפוז" },
+      { letter: "P", soundGroup: "p", heSound: "בצליל פְּ דגושה", id: "pizza", emoji: "🍕", en: "Pizza", he: "פיצה" },
+      { letter: "Q", soundGroup: "kw", heSound: "בצליל קְוו", id: "queen", emoji: "👸", en: "Queen", he: "מלכה" },
+      { letter: "R", soundGroup: "r", heSound: "בצליל רְ", id: "rocket", emoji: "🚀", en: "Rocket", he: "טיל" },
+      { letter: "S", soundGroup: "s", heSound: "בצליל סְ", id: "sun", emoji: "☀️", en: "Sun", he: "שמש" },
+      { letter: "T", soundGroup: "t", heSound: "בצליל טְ", id: "tree", emoji: "🌳", en: "Tree", he: "עץ" },
+      { letter: "U", soundGroup: "u", heSound: "בצליל אַה", id: "umbrella", emoji: "☂️", en: "Umbrella", he: "מטרייה" },
+      { letter: "V", soundGroup: "v", heSound: "בצליל וְ", id: "van", emoji: "🚐", en: "Van", he: "מיניבוס" },
+      { letter: "W", soundGroup: "w", heSound: "בצליל וו", id: "water", emoji: "💧", en: "Water", he: "מים" },
+      { letter: "X", soundGroup: "x", heSound: "בצליל אֶקְס", id: "xray", emoji: "🩻", en: "X-ray", he: "רנטגן" },
+      { letter: "Y", soundGroup: "y", heSound: "בצליל יְ", id: "yellow", emoji: "🟡", en: "Yellow", he: "צהוב", swatch: "#facc15" },
+      { letter: "Z", soundGroup: "z", heSound: "בצליל זְ", id: "zebra", emoji: "🦓", en: "Zebra", he: "זברה" }
     ],
     [
+      { letter: "A", soundGroup: "ae", heSound: "בצליל אַה", id: "ant", emoji: "🐜", en: "Ant", he: "נמלה" },
       { letter: "B", soundGroup: "b", heSound: "בצליל בְּ", id: "banana", emoji: "🍌", en: "Banana", he: "בננה" },
       { letter: "C", soundGroup: "k", heSound: "בצליל קְ", id: "car", emoji: "🚗", en: "Car", he: "מכונית" },
       { letter: "D", soundGroup: "d", heSound: "בצליל דְּ", id: "duck", emoji: "🦆", en: "Duck", he: "ברווז" },
+      { letter: "E", soundGroup: "ae", heSound: "בצליל אֶה", id: "egg", emoji: "🥚", en: "Egg", he: "ביצה" },
       { letter: "F", soundGroup: "f", heSound: "בצליל פְֿ, כמו פ רפה", id: "frog", emoji: "🐸", en: "Frog", he: "צפרדע" },
-      { letter: "G", soundGroup: "g", heSound: "בצליל גְּ", id: "grapes", emoji: "🍇", en: "Grapes", he: "ענבים" },
+      { letter: "G", soundGroup: "g", heSound: "בצליל גְּ", id: "guitar", emoji: "🎸", en: "Guitar", he: "גיטרה" },
       { letter: "H", soundGroup: "h", heSound: "בצליל הְ", id: "house", emoji: "🏠", en: "House", he: "בית" },
-      { letter: "K", soundGroup: "k", heSound: "בצליל קְ", id: "key", emoji: "🔑", en: "Key", he: "מפתח" },
-      { letter: "P", soundGroup: "p", heSound: "בצליל פְּ דגושה", id: "pizza", emoji: "🍕", en: "Pizza", he: "פיצה" },
-      { letter: "R", soundGroup: "r", heSound: "בצליל רְ", id: "rocket", emoji: "🚀", en: "Rocket", he: "טיל" },
-      { letter: "T", soundGroup: "t", heSound: "בצליל טְ", id: "tree", emoji: "🌳", en: "Tree", he: "עץ" }
+      { letter: "I", soundGroup: "i", heSound: "בצליל אִי", id: "island", emoji: "🏝️", en: "Island", he: "אי" },
+      { letter: "J", soundGroup: "j", heSound: "בצליל ג׳", id: "jump", emoji: "🤸", en: "Jump", he: "לקפוץ" },
+      { letter: "K", soundGroup: "k", heSound: "בצליל קְ", id: "kite", emoji: "🪁", en: "Kite", he: "עפיפון" },
+      { letter: "L", soundGroup: "l", heSound: "בצליל לְ", id: "leaf", emoji: "🍃", en: "Leaf", he: "עלה" },
+      { letter: "M", soundGroup: "m", heSound: "בצליל מְ", id: "monkey", emoji: "🐵", en: "Monkey", he: "קוף" },
+      { letter: "N", soundGroup: "n", heSound: "בצליל נְ", id: "nose", emoji: "👃", en: "Nose", he: "אף" },
+      { letter: "O", soundGroup: "o", heSound: "בצליל אוֹ", id: "owl", emoji: "🦉", en: "Owl", he: "ינשוף" },
+      { letter: "P", soundGroup: "p", heSound: "בצליל פְּ דגושה", id: "penguin", emoji: "🐧", en: "Penguin", he: "פינגווין" },
+      { letter: "Q", soundGroup: "kw", heSound: "בצליל קְוו", id: "queen", emoji: "👸", en: "Queen", he: "מלכה" },
+      { letter: "R", soundGroup: "r", heSound: "בצליל רְ", id: "rabbit", emoji: "🐰", en: "Rabbit", he: "ארנב" },
+      { letter: "S", soundGroup: "s", heSound: "בצליל סְ", id: "star", emoji: "⭐", en: "Star", he: "כוכב" },
+      { letter: "T", soundGroup: "t", heSound: "בצליל טְ", id: "tiger", emoji: "🐯", en: "Tiger", he: "נמר" },
+      { letter: "U", soundGroup: "u", heSound: "בצליל אַה", id: "umbrella", emoji: "☂️", en: "Umbrella", he: "מטרייה" },
+      { letter: "V", soundGroup: "v", heSound: "בצליל וְ", id: "volcano", emoji: "🌋", en: "Volcano", he: "הר געש" },
+      { letter: "W", soundGroup: "w", heSound: "בצליל וו", id: "whale", emoji: "🐳", en: "Whale", he: "לווייתן" },
+      { letter: "X", soundGroup: "x", heSound: "בצליל אֶקְס", id: "xray", emoji: "🩻", en: "X-ray", he: "רנטגן" },
+      { letter: "Y", soundGroup: "y", heSound: "בצליל יְ", id: "yellow", emoji: "🟡", en: "Yellow", he: "צהוב", swatch: "#facc15" },
+      { letter: "Z", soundGroup: "z", heSound: "בצליל זְ", id: "zebra", emoji: "🦓", en: "Zebra", he: "זברה" }
     ]
   ];
 

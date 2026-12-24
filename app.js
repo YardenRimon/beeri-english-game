@@ -70,10 +70,17 @@
   const exploreTopicTabs = document.getElementById("exploreTopicTabs");
   const exploreGrid = document.getElementById("exploreGrid");
   const quizReplayBtn = document.getElementById("quizReplayBtn");
+  const phonicsRangeBtn = document.getElementById("phonicsRangeBtn");
   const challengeModeBadge = document.getElementById("challengeModeBadge");
   const quizStreakBadge = document.getElementById("quizStreakBadge");
   const yesNoSpotlight = document.getElementById("yesNoSpotlight");
   const quizOptionsGrid = document.getElementById("quizOptionsGrid");
+
+  const letterRangeModal = document.getElementById("letterRangeModal");
+  const letterRangeTitle = document.getElementById("letterRangeTitle");
+  const letterRangeHelpBtn = document.getElementById("letterRangeHelpBtn");
+  const closeLetterRangeBtn = document.getElementById("closeLetterRangeBtn");
+  const letterPickerGrid = document.getElementById("letterPickerGrid");
 
   const missionCompleteOverlay = document.getElementById("missionCompleteOverlay");
   const celebrateEmoji = document.getElementById("celebrateEmoji");
@@ -525,15 +532,72 @@
     }
   }
 
+  function getMaxPhonicsLetter() {
+    const val = state.maxPhonicsLetter;
+    return typeof val === "string" && /^[C-Z]$/.test(val) ? val : "Z";
+  }
+
+  function updatePhonicsRangeLabel() {
+    const maxL = getMaxPhonicsLetter();
+    if (phonicsRangeBtn) phonicsRangeBtn.textContent = `🔤 A–${maxL}`;
+    if (letterRangeTitle) letterRangeTitle.textContent = `A – ${maxL}`;
+  }
+
+  function openLetterRangeModal() {
+    Speech.playPop();
+    const maxL = getMaxPhonicsLetter();
+    const maxCode = maxL.charCodeAt(0);
+    updatePhonicsRangeLabel();
+    letterPickerGrid.innerHTML = "";
+
+    for (let code = 65; code <= 90; code++) {
+      const ch = String.fromCharCode(code);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `letter-pick-btn ${code <= maxCode ? "in-range" : ""} ${ch === maxL ? "max-selected" : ""}`;
+      btn.textContent = ch;
+      btn.setAttribute("aria-label", `עד האות ${ch}`);
+
+      // A ו-B כלולים תמיד אוטומטית (מינימום A–C כדי שיהיו לפחות 3 אותיות שונות במשחק)
+      if (code < 67) {
+        btn.disabled = true;
+      } else {
+        btn.addEventListener("click", () => {
+          Speech.playPop();
+          state.maxPhonicsLetter = ch;
+          Storage.saveState(state);
+          updatePhonicsRangeLabel();
+          letterRangeModal.classList.add("hidden");
+          Speech.speakHebrew(`מעולה! עכשיו משימת האותיות היא מהאות איי עד האות ${ch}.`);
+          const activeM = getActiveMission();
+          if (activeM.type === "phonics" && !missionScreen.classList.contains("hidden") && activeMode === "mission") {
+            setTimeout(() => startStage(false), 1200);
+          }
+        });
+      }
+
+      letterPickerGrid.appendChild(btn);
+    }
+
+    letterRangeModal.classList.remove("hidden");
+  }
+
+  function closeLetterRangeModal() {
+    Speech.playPop();
+    letterRangeModal.classList.add("hidden");
+  }
+
   function startStage(announceIntro) {
     quizLocked = false;
     const mission = getActiveMission();
     const roundNum = getMissionRound(mission);
     updateMissionBanner();
+    updatePhonicsRangeLabel();
 
     yesNoSpotlight.classList.add("hidden");
     yesNoSpotlight.innerHTML = "";
     challengeModeBadge.classList.add("hidden");
+    if (phonicsRangeBtn) phonicsRangeBtn.classList.toggle("hidden", mission.type !== "phonics");
     quizOptionsGrid.innerHTML = "";
     quizOptionsGrid.classList.remove("cols-3");
 
@@ -563,13 +627,22 @@
         quizOptionsGrid.appendChild(btn);
       });
     } else if (mission.type === "phonics") {
-      const wave = phonicsWaves[(roundNum - 1) % phonicsWaves.length];
-      const item = wave[currentStageIndex % wave.length];
-      // מסנן מסיחים כך שאף תמונה אחרת לא מתחילה באותה אות או באותו צליל פותח!
-      const safeDistractors = wave.filter(
+      const fullWave = phonicsWaves[(roundNum - 1) % phonicsWaves.length];
+      const maxCode = getMaxPhonicsLetter().charCodeAt(0);
+      const filteredWave = fullWave.filter((w) => w.letter.charCodeAt(0) <= maxCode);
+      const pool = filteredWave.length >= 3 ? filteredWave : fullWave.slice(0, 3);
+
+      const candidates = pool.filter((w) => !currentQuizTarget || w.letter !== currentQuizTarget.letter);
+      const item =
+        candidates[Math.floor(Math.random() * candidates.length)] ||
+        pool[currentStageIndex % pool.length];
+
+      // מסנן מסיחים מתוך אותו טווח אותיות שנבחר, בלי להתנגש באותה אות או באותו צליל פותח!
+      const safeDistractors = pool.filter(
         (w) => w.letter !== item.letter && w.soundGroup !== item.soundGroup
       );
-      const distractors = shuffle(safeDistractors).slice(0, 3);
+      const optionCount = Math.min(4, safeDistractors.length + 1);
+      const distractors = shuffle(safeDistractors).slice(0, optionCount - 1);
       const options = shuffle([item, ...distractors]);
 
       currentQuizTarget = item;
@@ -1267,6 +1340,20 @@
     Speech.playPop();
     speakCurrentChallenge(false);
   });
+
+  if (phonicsRangeBtn) phonicsRangeBtn.addEventListener("click", openLetterRangeModal);
+  if (closeLetterRangeBtn) closeLetterRangeBtn.addEventListener("click", closeLetterRangeModal);
+  if (letterRangeModal) {
+    letterRangeModal.addEventListener("click", (e) => {
+      if (e.target === letterRangeModal) closeLetterRangeModal();
+    });
+  }
+  if (letterRangeHelpBtn) {
+    letterRangeHelpBtn.addEventListener("click", () => {
+      Speech.playPop();
+      Speech.speakHebrew(`בחר עד איזו אות באנגלית תרצה לשחק במשימת הצלילים. עכשיו הטווח הוא מהאות איי עד האות ${getMaxPhonicsLetter()}.`);
+    });
+  }
 
   achievementsBtn.addEventListener("click", openAchievements);
   closeAchievementsBtn.addEventListener("click", closeAchievements);

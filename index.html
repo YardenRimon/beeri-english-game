@@ -11,8 +11,8 @@
   <title>הרפתקת האנגלית</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <link rel="manifest" href="manifest.json?v=11" />
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="manifest" href="manifest.json?v=12" />
+  <link rel="stylesheet" href="style.css?v=12" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -102,6 +102,7 @@
           <button id="quizReplayBtn" class="big-speaker-btn" type="button" aria-label="שמע שוב את המילה">
             <span class="speaker-emoji">🔊</span>
           </button>
+          <button id="phonicsRangeBtn" class="phonics-range-btn hidden" type="button" aria-label="בחירת האות המקסימלית באנגלית">🔤 A–Z</button>
           <div id="challengeModeBadge" class="challenge-badge hidden">✌️ 0/2</div>
           <div id="quizStreakBadge" class="streak-chip hidden">🔥 0</div>
         </div>
@@ -181,6 +182,21 @@
       </div>
     </div>
 
+    <!-- חלון בחירת האות המקסימלית למשימת הצלילים (A עד Z) -->
+    <div id="letterRangeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="בחירת האות המקסימלית">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <span class="modal-title-icon">🔤</span>
+            <span id="letterRangeTitle" class="letter-range-title">A – Z</span>
+            <button id="letterRangeHelpBtn" class="circle-btn small-btn accent-btn" type="button" aria-label="הסבר קולי על בחירת אות">🔊</button>
+          </div>
+          <button id="closeLetterRangeBtn" class="circle-btn" type="button" aria-label="סגור">✖️</button>
+        </div>
+        <div id="letterPickerGrid" class="letter-picker-grid" aria-label="בחר את האות האחרונה"></div>
+      </div>
+    </div>
+
     <!-- חלון מדף ההישגים -->
     <div id="achievementsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="מדף ההישגים">
       <div class="modal-card">
@@ -199,9 +215,9 @@
     </div>
   </div>
 
-  <script src="data.js?v=11"></script>
-  <script src="storage.js?v=11"></script>
-  <script src="speech.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="data.js?v=12"></script>
+  <script src="storage.js?v=12"></script>
+  <script src="speech.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

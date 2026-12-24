@@ -18,6 +18,7 @@
       missionRounds: {}, // { [missionId]: מספר הפעמים שהמשימה הושלמה — קובע את הסבב הבא (מילים ואתגרים חדשים) }
       currentMissionIndex: 0,
       unlockedAchievements: {},
+      maxPhonicsLetter: "Z",
       soundEnabled: true,
       lastTopicId: "animals",
       updatedAt: Date.now()
@@ -49,7 +50,11 @@
       unlockedAchievements:
         parsed.unlockedAchievements && typeof parsed.unlockedAchievements === "object"
           ? parsed.unlockedAchievements
-          : {}
+          : {},
+      maxPhonicsLetter:
+        typeof parsed.maxPhonicsLetter === "string" && /^[C-Z]$/.test(parsed.maxPhonicsLetter)
+          ? parsed.maxPhonicsLetter
+          : "Z"
     };
   }
 
