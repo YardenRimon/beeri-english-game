@@ -2,6 +2,7 @@
 (function () {
   const LEGACY_STORAGE_KEY = "beeri_english_progress_v1";
   const PROFILES_STORAGE_KEY = "beeri_english_profiles_v1";
+  const CURRENT_RESET_EPOCH = 1;
   const AVATARS = ["🦁", "🦊", "🦄", "🐼", "🦖", "🐸", "🐱", "🐶", "🚀", "⚽", "👑", "🦋"];
 
   function getDefaultProgress() {
@@ -93,6 +94,7 @@
     const firstId = makeId();
     const store = {
       version: 1,
+      resetEpoch: CURRENT_RESET_EPOCH,
       activeProfileId: firstId,
       profiles: [
         {
@@ -100,10 +102,38 @@
           name: "שחקן 1",
           avatar: "🦁",
           createdAt: Date.now(),
-          progress: migratedProgress
+          progress: getDefaultProgress()
         }
       ]
     };
+    saveStore(store);
+    return store;
+  }
+
+  function applyResetEpochIfNeeded(targetStore) {
+    if ((targetStore.resetEpoch || 0) < CURRENT_RESET_EPOCH) {
+      targetStore.profiles.forEach((p) => {
+        const keepSound = p.progress && typeof p.progress.soundEnabled === "boolean" ? p.progress.soundEnabled : true;
+        p.progress = {
+          ...getDefaultProgress(),
+          soundEnabled: keepSound
+        };
+      });
+      targetStore.resetEpoch = CURRENT_RESET_EPOCH;
+      saveStore(targetStore);
+    }
+    return targetStore;
+  }
+
+  function resetAllProgressKeepProfiles() {
+    store.profiles.forEach((p) => {
+      const keepSound = p.progress && typeof p.progress.soundEnabled === "boolean" ? p.progress.soundEnabled : true;
+      p.progress = {
+        ...getDefaultProgress(),
+        soundEnabled: keepSound
+      };
+    });
+    store.resetEpoch = CURRENT_RESET_EPOCH;
     saveStore(store);
     return store;
   }
@@ -117,7 +147,7 @@
     }
   }
 
-  let store = loadStore();
+  let store = applyResetEpochIfNeeded(loadStore());
 
   function getProfiles() {
     return store.profiles;
@@ -209,6 +239,7 @@
     createProfile,
     updateProfile,
     switchProfile,
+    resetAllProgressKeepProfiles,
     isNameTaken,
     loadState,
     saveState,

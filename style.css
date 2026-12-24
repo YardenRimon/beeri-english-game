@@ -1016,6 +1016,27 @@ html, body {
   cursor: pointer;
 }
 
+.reset-progress-btn {
+  height: 52px;
+  border-radius: var(--radius-lg);
+  border: 2px solid #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 17px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.reset-progress-btn.confirming {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #991b1b;
+}
+
 .profile-form {
   display: flex;
   flex-direction: column;

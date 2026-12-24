@@ -72,6 +72,9 @@
   const closeProfilesBtn = document.getElementById("closeProfilesBtn");
   const profilesList = document.getElementById("profilesList");
   const openNewProfileFormBtn = document.getElementById("openNewProfileFormBtn");
+  const resetProgressBtn = document.getElementById("resetProgressBtn");
+  let resetConfirmArmed = false;
+  let resetConfirmTimer = null;
   const profileForm = document.getElementById("profileForm");
   const avatarPickerGrid = document.getElementById("avatarPickerGrid");
   const profileNameInput = document.getElementById("profileNameInput");
@@ -820,8 +823,18 @@
     profileForm.classList.add("hidden");
     openNewProfileFormBtn.classList.remove("hidden");
     profileFormError.classList.add("hidden");
+    disarmResetButton();
     renderProfilesList();
     profilesModal.classList.remove("hidden");
+  }
+
+  function disarmResetButton() {
+    resetConfirmArmed = false;
+    clearTimeout(resetConfirmTimer);
+    if (resetProgressBtn) {
+      resetProgressBtn.classList.remove("confirming");
+      resetProgressBtn.innerHTML = "<span>🔄</span><span>איפוס הישגים (הפרופילים נשארים)</span>";
+    }
   }
 
   function closeProfilesModal() {
@@ -988,8 +1001,34 @@
   });
   openNewProfileFormBtn.addEventListener("click", () => {
     Speech.playPop();
+    disarmResetButton();
     openProfileForm(null);
   });
+
+  if (resetProgressBtn) {
+    resetProgressBtn.addEventListener("click", () => {
+      Speech.playPop();
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        resetProgressBtn.classList.add("confirming");
+        resetProgressBtn.innerHTML = "<span>⚠️</span><span>לחץ שוב לאישור איפוס ההישגים</span>";
+        Speech.speakHebrew("לחץ שוב אם אתה בטוח שתרצה לאפס את ההישגים לכל השחקנים. הפרופילים והשמות יישארו.");
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(disarmResetButton, 5000);
+        return;
+      }
+
+      disarmResetButton();
+      Storage.resetAllProgressKeepProfiles();
+      state = Storage.loadState();
+      activeMissionIdx = 0;
+      currentStageIndex = 0;
+      profilesModal.classList.add("hidden");
+      renderHome();
+      Speech.playSuccess();
+      Speech.speakHebrew("ההישגים אופסו בהצלחה! כל הפרופילים נשארו, ומתחילים מחדש ממשימה מספר אחת.");
+    });
+  }
   cancelProfileFormBtn.addEventListener("click", () => {
     Speech.playPop();
     profileForm.classList.add("hidden");
