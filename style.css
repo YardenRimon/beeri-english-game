@@ -143,6 +143,18 @@ html, body {
   transform: scale(0.93);
 }
 
+.letter-pill {
+  cursor: pointer;
+  background: linear-gradient(135deg, #f472b6, #a855f7);
+  color: #ffffff;
+  direction: ltr;
+  transition: transform 0.14s ease;
+}
+
+.letter-pill:active {
+  transform: scale(0.93);
+}
+
 .star-pill {
   background: linear-gradient(135deg, #ffffff, #fef9c3);
   color: #a16207;

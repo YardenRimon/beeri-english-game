@@ -48,6 +48,8 @@
   const soundToggleBtn = document.getElementById("soundToggleBtn");
   const fullscreenBtn = document.getElementById("fullscreenBtn");
   const starsCount = document.getElementById("starsCount");
+  const topLetterRangeBtn = document.getElementById("topLetterRangeBtn");
+  const topLetterRangeText = document.getElementById("topLetterRangeText");
   const achievementsBtn = document.getElementById("achievementsBtn");
   const achievementsCount = document.getElementById("achievementsCount");
   const missionsSnakeWrap = document.getElementById("missionsSnakeWrap");
@@ -157,6 +159,7 @@
     const unlockedCount = Object.keys(state.unlockedAchievements).length;
     achievementsCount.textContent = `${unlockedCount}/${achievements.length}`;
     soundToggleBtn.textContent = state.soundEnabled ? "🔊" : "🔇";
+    updatePhonicsRangeLabel();
 
     const currentM = missions[state.currentMissionIndex] || missions[0];
     const doneStages = getSavedStages(currentM);
@@ -267,7 +270,7 @@
           <span class="mission-num-badge">${mission.number}</span>
           <span class="mission-state-icon" aria-hidden="true">${isCompletedOnce ? "✅" : isCurrent ? "▶️" : "⭐".repeat(Math.min(3, Math.ceil(mission.difficulty / 2)))}</span>
           <span class="mission-emoji" aria-hidden="true">${mission.emoji}</span>
-          <span class="mission-picture-strip" aria-hidden="true">${previewPics}</span>
+          <span class="mission-picture-strip" aria-hidden="true">${mission.type === "phonics" ? `A–${getMaxPhonicsLetter()} • ${previewPics}` : previewPics}</span>
           ${roundNum > 1 ? `<span class="mission-round-pill">🔄${roundNum}</span>` : ""}
           <div class="mission-mini-bar">
             <div class="mission-mini-fill" style="width:${pct}%"></div>
@@ -540,6 +543,7 @@
   function updatePhonicsRangeLabel() {
     const maxL = getMaxPhonicsLetter();
     if (phonicsRangeBtn) phonicsRangeBtn.textContent = `🔤 A–${maxL}`;
+    if (topLetterRangeText) topLetterRangeText.textContent = `A–${maxL}`;
     if (letterRangeTitle) letterRangeTitle.textContent = `A – ${maxL}`;
   }
 
@@ -569,6 +573,9 @@
           updatePhonicsRangeLabel();
           letterRangeModal.classList.add("hidden");
           Speech.speakHebrew(`מעולה! עכשיו משימת האותיות היא מהאות איי עד האות ${ch}.`);
+          if (!homeScreen.classList.contains("hidden")) {
+            renderHome();
+          }
           const activeM = getActiveMission();
           if (activeM.type === "phonics" && !missionScreen.classList.contains("hidden") && activeMode === "mission") {
             setTimeout(() => startStage(false), 1200);
@@ -1342,6 +1349,7 @@
   });
 
   if (phonicsRangeBtn) phonicsRangeBtn.addEventListener("click", openLetterRangeModal);
+  if (topLetterRangeBtn) topLetterRangeBtn.addEventListener("click", openLetterRangeModal);
   if (closeLetterRangeBtn) closeLetterRangeBtn.addEventListener("click", closeLetterRangeModal);
   if (letterRangeModal) {
     letterRangeModal.addEventListener("click", (e) => {

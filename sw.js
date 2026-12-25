@@ -1,13 +1,13 @@
-const CACHE_NAME = "beeri-english-pwa-v12";
+const CACHE_NAME = "beeri-english-pwa-v13";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=12",
-  "./data.js?v=12",
-  "./storage.js?v=12",
-  "./speech.js?v=12",
-  "./app.js?v=12",
-  "./manifest.json?v=12",
+  "./style.css?v=13",
+  "./data.js?v=13",
+  "./storage.js?v=13",
+  "./speech.js?v=13",
+  "./app.js?v=13",
+  "./manifest.json?v=13",
   "./icon.svg"
 ];
 
