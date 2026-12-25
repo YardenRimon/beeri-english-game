@@ -218,25 +218,34 @@
     speakQueue([{ text: text, lang: "he-IL", rate: 0.95, pauseAfter: 180 }], onComplete);
   }
 
-  // מקריא טווח אותיות כשהאותיות A והאות האחרונה נאמרות בקול אנגלי נקי (לעולם לא "האות איי" שנשמע כמו I!)
-  function speakLetterRange(prefixHe, maxLetter) {
-    const cleanMax = cleanIsolatedWord(maxLetter || "Z");
-    speakQueue([
+  // בונה הקראה נקייה לאות אנגלית: האות A נאמרת כ-"אֵי" מנוקד בעברית (לעולם לא נשמע כמו I או uh!), ושאר האותיות באנגלית חדה
+  function makeLetterItems(prefixHe, letter, finalPause = 160) {
+    const cleanLetter = cleanIsolatedWord(letter).toUpperCase();
+    if (cleanLetter === "A") {
+      return [{ text: `${prefixHe} אֵי`, lang: "he-IL", rate: 0.95, pauseAfter: finalPause }];
+    }
+    return [
       { text: prefixHe, lang: "he-IL", rate: 0.95, pauseAfter: 240 },
-      { text: "A", lang: "en-US", rate: 0.88, pauseAfter: 220 },
-      { text: "עד האות", lang: "he-IL", rate: 0.95, pauseAfter: 240 },
-      { text: cleanMax, lang: "en-US", rate: 0.88, pauseAfter: 160 }
-    ]);
+      { text: cleanLetter, lang: "en-US", rate: 0.88, pauseAfter: finalPause }
+    ];
+  }
+
+  // מקריא טווח אותיות כשהאות A נאמרת כ-"אֵי" ברור ונקי (לעולם לא "האות I"!)
+  function speakLetterRange(prefixHe, maxLetter) {
+    const cleanMax = cleanIsolatedWord(maxLetter || "Z").toUpperCase();
+    const queue = [
+      { text: `${prefixHe} אֵי`, lang: "he-IL", rate: 0.95, pauseAfter: 220 },
+      ...makeLetterItems("עד האות", cleanMax, 160)
+    ];
+    speakQueue(queue);
   }
 
   function speakPhonicsExplore(letter, enWord, heWord) {
-    const cleanLetter = cleanIsolatedWord(letter);
     const cleanEn = cleanIsolatedWord(enWord);
     speakQueue([
       { text: `${heWord}, באנגלית אומרים`, lang: "he-IL", rate: 0.95, pauseAfter: 280 },
       { text: cleanEn, lang: "en-US", rate: 0.88, pauseAfter: 240 },
-      { text: "מתחיל באות", lang: "he-IL", rate: 0.95, pauseAfter: 220 },
-      { text: cleanLetter, lang: "en-US", rate: 0.88, pauseAfter: 160 }
+      ...makeLetterItems("מתחיל באות", letter, 160)
     ]);
   }
 
@@ -283,24 +292,25 @@
     ]);
   }
 
-  // מקריא אך ורק את שם האות בקול אנגלי ברור וחד — בלי לגלות את התשובה ובלי הגייה מעוותת בעברית!
+  // מקריא אך ורק את שם האות בצורה חדה וברורה (A = "אֵי" נקי) — בלי לגלות את התשובה!
   function speakPhonicsPrompt(letter) {
-    const cleanLetter = cleanIsolatedWord(letter);
+    speakQueue(makeLetterItems("איזו תמונה מתחילה באות", letter, 160));
+  }
+
+  function speakPhonicsIntro(introHe, letter) {
     speakQueue([
-      { text: "איזו תמונה מתחילה באות", lang: "he-IL", rate: 0.95, pauseAfter: 280 },
-      { text: cleanLetter, lang: "en-US", rate: 0.88, pauseAfter: 160 }
+      { text: introHe, lang: "he-IL", rate: 0.95, pauseAfter: 320 },
+      ...makeLetterItems("איזו תמונה מתחילה באות", letter, 160)
     ]);
   }
 
   function speakPhonicsSuccess(letter, enWord, heWord, onComplete) {
     const cleanEn = cleanIsolatedWord(enWord);
-    const cleanLetter = cleanIsolatedWord(letter);
     speakQueue(
       [
         { text: `כל הכבוד! זה ${heWord}`, lang: "he-IL", rate: 0.95, pauseAfter: 240 },
         { text: cleanEn, lang: "en-US", rate: 0.88, pauseAfter: 240 },
-        { text: "מתחיל באות", lang: "he-IL", rate: 0.95, pauseAfter: 220 },
-        { text: cleanLetter, lang: "en-US", rate: 0.88, pauseAfter: 180 }
+        ...makeLetterItems("מתחיל באות", letter, 180)
       ],
       onComplete
     );
@@ -382,6 +392,7 @@
     speakYesNoPrompt: speakYesNoEnglish,
     speakListeningSentence,
     speakPhonicsPrompt,
+    speakPhonicsIntro,
     speakPhonicsSuccess,
     speakYesNoEnglish,
     speakCustomIntroAndPrompt,

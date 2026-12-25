@@ -537,10 +537,7 @@
 
     if (currentChallenge.type === "phonics") {
       if (announceIntro) {
-        Speech.speakCustomIntroAndPrompt(introHe, [
-          { text: "איזו תמונה מתחילה באות", lang: "he-IL", rate: 0.95, pauseAfter: 280 },
-          { text: currentChallenge.letter, lang: "en-US", rate: 0.88, pauseAfter: 160 }
-        ]);
+        Speech.speakPhonicsIntro(introHe, currentChallenge.letter);
       } else {
         Speech.speakPhonicsPrompt(currentChallenge.letter);
       }
