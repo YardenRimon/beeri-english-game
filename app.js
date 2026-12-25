@@ -27,6 +27,7 @@
   let quizLocked = false;
   let toastTimer = null;
   let nextMissionTimer = null;
+  let stageSpeakTimer = null;
   let lastReplayClickAt = 0;
 
   let editingProfileId = null;
@@ -231,6 +232,7 @@
 
   function renderHome() {
     clearTimeout(nextMissionTimer);
+    clearTimeout(stageSpeakTimer);
     missionCompleteOverlay.classList.add("hidden");
     homeScreen.classList.remove("hidden");
     missionScreen.classList.add("hidden");
@@ -361,6 +363,7 @@
 
   function openMission(idx, announceIntro = true) {
     clearTimeout(nextMissionTimer);
+    clearTimeout(stageSpeakTimer);
     missionCompleteOverlay.classList.add("hidden");
 
     activeMissionIdx = idx % missions.length;
@@ -867,11 +870,14 @@
       });
     }
 
+    clearTimeout(stageSpeakTimer);
     if (announceIntro) {
       speakCurrentChallenge(true);
     } else {
-      setTimeout(() => {
-        if (activeMode === "mission") speakCurrentChallenge(false);
+      stageSpeakTimer = setTimeout(() => {
+        if (activeMode === "mission" && !missionScreen.classList.contains("hidden")) {
+          speakCurrentChallenge(false);
+        }
       }, 200);
     }
   }
@@ -945,7 +951,9 @@
       persist();
       setTimeout(() => {
         btnEl.classList.remove("wrong");
-        if (activeMode === "mission") speakCurrentChallenge(false);
+        if (activeMode === "mission" && !missionScreen.classList.contains("hidden")) {
+          speakCurrentChallenge(false);
+        }
       }, 500);
     }
   }
@@ -976,7 +984,9 @@
       persist();
       setTimeout(() => {
         btnEl.classList.remove("wrong");
-        if (activeMode === "mission") speakCurrentChallenge(false);
+        if (activeMode === "mission" && !missionScreen.classList.contains("hidden")) {
+          speakCurrentChallenge(false);
+        }
       }, 500);
     }
   }
@@ -995,7 +1005,9 @@
       persist();
       setTimeout(() => {
         btnEl.classList.remove("wrong");
-        if (activeMode === "mission") speakCurrentChallenge(false);
+        if (activeMode === "mission" && !missionScreen.classList.contains("hidden")) {
+          speakCurrentChallenge(false);
+        }
       }, 500);
     }
   }

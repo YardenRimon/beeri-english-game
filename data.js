@@ -438,7 +438,7 @@
       emoji: "🔤",
       previewPics: ["🍎", "⚽", "🐱"],
       he: "צלילי אותיות ABC",
-      introHe: "משימה מספר שלוש! צלילי האותיות באנגלית! הקשב לאות ולצליל הפותח שלה ובחר את התמונה שמתאימה!",
+      introHe: "משימה מספר שלוש! אותיות באנגלית! הקשב לאות ובחר את התמונה שמתחילה בה!",
       bg: "linear-gradient(135deg, #fce7f3, #fbcfe8)",
       totalStages: 10,
       difficulty: 2,
@@ -512,7 +512,7 @@
       id: "abc_star",
       emoji: "🔤",
       title: "אלוף האותיות",
-      spokenHe: "הישג אלוף האותיות! סיימת את משימת צלילי ה-ABC!",
+      spokenHe: "הישג אלוף האותיות! סיימת את משימת האותיות באנגלית!",
       check: (state) => state.completedMissions.includes("mission_abc_phonics")
     },
     {

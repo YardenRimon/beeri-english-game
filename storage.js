@@ -133,9 +133,12 @@
   function resetAllProgressKeepProfiles() {
     store.profiles.forEach((p) => {
       const keepSound = p.progress && typeof p.progress.soundEnabled === "boolean" ? p.progress.soundEnabled : true;
+      const keepMaxLetter =
+        p.progress && typeof p.progress.maxPhonicsLetter === "string" ? p.progress.maxPhonicsLetter : "Z";
       p.progress = {
         ...getDefaultProgress(),
-        soundEnabled: keepSound
+        soundEnabled: keepSound,
+        maxPhonicsLetter: keepMaxLetter
       };
     });
     store.resetEpoch = CURRENT_RESET_EPOCH;
