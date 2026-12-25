@@ -52,7 +52,7 @@
           ? parsed.unlockedAchievements
           : {},
       maxPhonicsLetter:
-        typeof parsed.maxPhonicsLetter === "string" && /^[C-Z]$/.test(parsed.maxPhonicsLetter)
+        typeof parsed.maxPhonicsLetter === "string" && /^[B-Z]$/.test(parsed.maxPhonicsLetter)
           ? parsed.maxPhonicsLetter
           : "Z"
     };
