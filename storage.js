@@ -186,12 +186,21 @@
     if (!cleanName) return { ok: false, reason: "empty" };
     if (isNameTaken(cleanName)) return { ok: false, reason: "duplicate" };
 
+    const currentActive = getActiveProfile();
+    const inheritedMaxLetter =
+      currentActive && currentActive.progress && typeof currentActive.progress.maxPhonicsLetter === "string"
+        ? currentActive.progress.maxPhonicsLetter
+        : "Z";
+
     const newProfile = {
       id: makeId(),
       name: cleanName,
       avatar: avatar || AVATARS[store.profiles.length % AVATARS.length],
       createdAt: Date.now(),
-      progress: getDefaultProgress()
+      progress: {
+        ...getDefaultProgress(),
+        maxPhonicsLetter: inheritedMaxLetter
+      }
     };
     store.profiles.push(newProfile);
     store.activeProfileId = newProfile.id;

@@ -429,7 +429,7 @@
 
         card.addEventListener("click", () => {
           Speech.playPop();
-          Speech.speakWordPair(word.en, `${word.he}, מתחיל באות ${word.letter}`);
+          Speech.speakPhonicsExplore(word.letter, word.en, word.he);
           card.classList.add("speaking");
           setTimeout(() => card.classList.remove("speaking"), 950);
 
@@ -534,16 +534,12 @@
 
     if (currentChallenge.type === "phonics") {
       if (announceIntro) {
-        const promptItems = [
-          { text: "איזו תמונה מתחילה באות", lang: "he-IL", rate: 0.94, pauseAfter: 280 },
-          { text: currentChallenge.letter, lang: "en-US", rate: 0.82, pauseAfter: 240 }
-        ];
-        if (currentChallenge.heSound) {
-          promptItems.push({ text: currentChallenge.heSound, lang: "he-IL", rate: 0.92, pauseAfter: 140 });
-        }
-        Speech.speakCustomIntroAndPrompt(introHe, promptItems);
+        Speech.speakCustomIntroAndPrompt(introHe, [
+          { text: "איזו תמונה מתחילה באות", lang: "he-IL", rate: 0.95, pauseAfter: 280 },
+          { text: currentChallenge.letter, lang: "en-US", rate: 0.88, pauseAfter: 160 }
+        ]);
       } else {
-        Speech.speakPhonicsPrompt(currentChallenge.letter, currentChallenge.heSound);
+        Speech.speakPhonicsPrompt(currentChallenge.letter);
       }
       return;
     }
@@ -637,7 +633,7 @@
 
           if (!homeScreen.classList.contains("hidden")) {
             renderHome();
-            Speech.speakHebrew(`מעולה! מעכשיו יופיעו רק האותיות מהאות איי עד האות ${ch}.`);
+            Speech.speakLetterRange("מעולה! מעכשיו יופיעו רק האותיות מהאות", ch);
             return;
           }
 
@@ -646,13 +642,13 @@
             currentQuizTarget = null;
             if (activeMode === "explore") {
               renderExplore();
-              Speech.speakHebrew(`מעולה! עכשיו מופיעות רק האותיות מהאות איי עד האות ${ch}.`);
+              Speech.speakLetterRange("מעולה! עכשיו מופיעות רק האותיות מהאות", ch);
             } else {
               // מרענן מיד את השלב כך שאף אות מחוץ לטווח לא נשארת על המסך אפילו לרגע!
               startStage(false);
             }
           } else {
-            Speech.speakHebrew(`מעולה! במשימת האותיות יופיעו רק האותיות מהאות איי עד האות ${ch}.`);
+            Speech.speakLetterRange("מעולה! במשימת האותיות יופיעו רק האותיות מהאות", ch);
           }
         });
       }
@@ -1441,7 +1437,7 @@
   if (letterRangeHelpBtn) {
     letterRangeHelpBtn.addEventListener("click", () => {
       Speech.playPop();
-      Speech.speakHebrew(`בחר עד איזו אות באנגלית תרצה לשחק במשימת הצלילים. עכשיו הטווח הוא מהאות איי עד האות ${getMaxPhonicsLetter()}.`);
+      Speech.speakLetterRange("בחר עד איזו אות באנגלית תרצה לשחק במשימת הצלילים. עכשיו הטווח הוא מהאות", getMaxPhonicsLetter());
     });
   }
 
