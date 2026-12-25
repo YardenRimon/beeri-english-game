@@ -1269,7 +1269,7 @@
     const profile = Storage.getActiveProfile();
     if (!homeScreen.classList.contains("hidden")) {
       const cur = missions[state.currentMissionIndex] || missions[0];
-      Speech.speakHebrew(`שלום ${profile.name}! יש כאן שש משימות שונות באנגלית לכיתה אלף: מצא את המילה מכל הנושאים, הקשבה למשפטים, צלילי אותיות, נכון או לא נכון, משימה כפולה, ואלוף ההקשבה! לחץ על הכפתור הירוק כדי להתחיל במשימה מספר ${cur.number}.`);
+      Speech.speakHebrew(`שלום ${profile.name}! יש כאן שש משימות שונות באנגלית לכיתה א': מצא את המילה מכל הנושאים, הקשבה למשפטים, צלילי אותיות, נכון או לא נכון, משימה כפולה, ואלוף ההקשבה! לחץ על הכפתור הירוק כדי להתחיל במשימה מספר ${cur.number}.`);
     } else if (activeMode === "explore") {
       Speech.speakHebrew("בחר נושא ולחץ על כל תמונה כדי לשמוע איך אומרים אותה באנגלית.");
     } else if (currentChallenge) {
