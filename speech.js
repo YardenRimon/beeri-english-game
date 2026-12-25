@@ -1,9 +1,12 @@
-// מנוע קול ברור וטבעי (עברית + אנגלית) עם בחירת הקול האיכותי ביותר והשהיה נקייה בין משפטים
+// מנוע קול חד, ברור וטבעי (עברית + אנגלית) — הגייה נקייה ומבודדת של כל מילה ללא חיתוכים, חפיפות או תוספות מיותרות
 (function () {
   let audioCtx = null;
   let enabled = true;
   let voices = [];
   let speakSessionId = 0;
+  let activeUtterance = null; // מונע מאיסוף הזיכרון בדפדפן לקטוע משפטים באמצע
+  let activeFallbackTimer = null;
+  let activePauseTimer = null;
 
   function loadVoices() {
     if ("speechSynthesis" in window) {
@@ -73,22 +76,22 @@
     playTone(1046.5, 0.34, "triangle", 0.32, 0.18);
   }
 
-  // בוחר את הקול הכי ברור וטבעי הזמין בדפדפן (עדיפות לקולות Natural / Online / Google / Carmit)
+  // בוחר את הקול הכי ברור וטבעי הזמין במכשיר (עדיפות לקולות Natural / Online / Google / Carmit)
   function scoreVoice(voice, langPrefix) {
     const lang = (voice.lang || "").toLowerCase();
     const name = (voice.name || "").toLowerCase();
     if (!lang.startsWith(langPrefix)) return -1;
 
     let score = 10;
-    if (langPrefix === "he" && (lang === "he-il" || lang === "iw-il")) score += 20;
-    if (langPrefix === "en" && lang === "en-us") score += 20;
+    if (langPrefix === "he" && (lang === "he-il" || lang === "iw-il")) score += 25;
+    if (langPrefix === "en" && lang === "en-us") score += 25;
 
-    if (name.includes("natural") || name.includes("neural") || name.includes("online")) score += 50;
-    if (name.includes("google")) score += 40;
+    if (name.includes("natural") || name.includes("neural") || name.includes("online")) score += 55;
+    if (name.includes("google")) score += 45;
     if (name.includes("hila") || name.includes("avri") || name.includes("carmit")) score += 35;
     if (name.includes("aria") || name.includes("jenny") || name.includes("samantha") || name.includes("guy")) score += 35;
     if (name.includes("microsoft")) score += 15;
-    if (name.includes("espeak") || name.includes("compact")) score -= 30;
+    if (name.includes("espeak") || name.includes("compact")) score -= 40;
     if (voice.localService === false) score += 10;
     return score;
   }
@@ -109,14 +112,36 @@
     return best;
   }
 
+  // מנקה מילה בודדת באנגלית כך שתיאמר בצורה נקייה, מדויקת ומבודדת — בלי מספרים, סימני קריאה או תוספות
+  function cleanIsolatedWord(word) {
+    return String(word || "")
+      .replace(/[0-9]+/g, "")
+      .replace(/[!?:;.,]+/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // מנקה משפט באנגלית תוך שמירה על סימני פיסוק טבעיים בלבד
+  function cleanSentence(text) {
+    return String(text || "")
+      .replace(/[0-9]+/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   function cancel() {
     speakSessionId += 1;
+    clearTimeout(activeFallbackTimer);
+    clearTimeout(activePauseTimer);
+    activeFallbackTimer = null;
+    activePauseTimer = null;
+    activeUtterance = null;
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
   }
 
-  // משמיע פריטים בזה אחר זה עם השהיה קצרה ונקייה בין עברית לאנגלית כדי שכל מילה תישמע ברור בלי להיחתך
+  // משמיע פריטים בזה אחר זה בלי שום חפיפה או חיתוך, עם השהיה נקייה במעבר בין עברית לאנגלית
   function speakQueue(items, onComplete) {
     if (!enabled || !("speechSynthesis" in window)) {
       if (typeof onComplete === "function") onComplete();
@@ -125,170 +150,179 @@
 
     cancel();
     const mySession = speakSessionId;
-    const list = items.filter((item) => item && item.text);
+    const list = items.filter((item) => item && item.text && String(item.text).trim().length > 0);
 
     function speakAt(idx) {
       if (mySession !== speakSessionId) return;
       if (idx >= list.length) {
+        activeUtterance = null;
         if (typeof onComplete === "function") onComplete();
         return;
       }
 
       const item = list[idx];
-      const utt = new SpeechSynthesisUtterance(item.text);
+      const text = String(item.text).trim();
+      const utt = new SpeechSynthesisUtterance(text);
       const isEnglish = (item.lang || "he-IL").toLowerCase().startsWith("en");
       utt.lang = item.lang || "he-IL";
-      utt.rate = item.rate || (isEnglish ? 0.74 : 0.9);
-      utt.pitch = item.pitch !== undefined ? item.pitch : 1.0;
+      // קצב 0.84 לאנגלית ו-0.94 לעברית שומר על בהירות מקסימלית בלי עיוות קול
+      utt.rate = item.rate || (isEnglish ? 0.84 : 0.94);
+      utt.pitch = 1.0;
       utt.volume = 1.0;
 
       const chosen = pickBestVoice(utt.lang);
       if (chosen) utt.voice = chosen;
 
+      activeUtterance = utt;
       let finished = false;
+
       const done = () => {
         if (finished || mySession !== speakSessionId) return;
         finished = true;
-        const pauseMs = item.pauseAfter !== undefined ? item.pauseAfter : 220;
-        setTimeout(() => speakAt(idx + 1), pauseMs);
+        clearTimeout(activeFallbackTimer);
+        activeFallbackTimer = null;
+        const pauseMs = item.pauseAfter !== undefined ? item.pauseAfter : 280;
+        activePauseTimer = setTimeout(() => speakAt(idx + 1), pauseMs);
       };
 
       utt.onend = done;
       utt.onerror = done;
 
-      // הגנה למקרה שדפדפן לא משגר onend
-      const fallbackMs = Math.max(2200, item.text.length * 140 + 1200);
-      setTimeout(done, fallbackMs);
+      // גיבוי בטיחות נדיב שפועל רק אם הדפדפן נתקע ולא סיים לדבר — לעולם לא חופף על מילה חיה
+      const fallbackMs = Math.max(4500, text.length * 220 + 2500);
+      activeFallbackTimer = setTimeout(() => {
+        if (!finished && mySession === speakSessionId && !window.speechSynthesis.speaking) {
+          done();
+        }
+      }, fallbackMs);
 
       window.speechSynthesis.speak(utt);
     }
 
-    // השהיה זעירה אחרי cancel פותרת חיתוך של תחילת המילה ב-Chrome/Edge
-    setTimeout(() => speakAt(0), 60);
+    // השהיה קלה אחרי cancel מבטיחה שהדפדפן לא יבלע את האות הראשונה
+    activePauseTimer = setTimeout(() => speakAt(0), 90);
   }
 
   function speakEnglish(word, onComplete) {
-    speakQueue([{ text: word, lang: "en-US", rate: 0.72, pauseAfter: 120 }], onComplete);
+    const clean = cleanIsolatedWord(word);
+    if (!clean) {
+      if (typeof onComplete === "function") onComplete();
+      return;
+    }
+    speakQueue([{ text: clean, lang: "en-US", rate: 0.82, pauseAfter: 160 }], onComplete);
   }
 
   function speakHebrew(text, onComplete) {
-    speakQueue([{ text: text, lang: "he-IL", rate: 0.9, pauseAfter: 120 }], onComplete);
+    speakQueue([{ text: text, lang: "he-IL", rate: 0.94, pauseAfter: 160 }], onComplete);
   }
 
   function speakWordPair(enWord, heWord) {
+    const cleanEn = cleanIsolatedWord(enWord);
     speakQueue([
-      { text: `${heWord}, באנגלית אומרים:`, lang: "he-IL", rate: 0.9, pauseAfter: 260 },
-      { text: enWord, lang: "en-US", rate: 0.72, pauseAfter: 280 },
-      { text: enWord, lang: "en-US", rate: 0.76, pauseAfter: 100 }
+      { text: `${heWord}, באנגלית אומרים`, lang: "he-IL", rate: 0.94, pauseAfter: 320 },
+      { text: cleanEn, lang: "en-US", rate: 0.82, pauseAfter: 160 }
     ]);
   }
 
   function speakQuizPrompt(enWord) {
+    const cleanEn = cleanIsolatedWord(enWord);
     speakQueue([
-      { text: "איפה התמונה של:", lang: "he-IL", rate: 0.92, pauseAfter: 240 },
-      { text: enWord, lang: "en-US", rate: 0.72, pauseAfter: 120 }
+      { text: "איפה התמונה של", lang: "he-IL", rate: 0.94, pauseAfter: 300 },
+      { text: cleanEn, lang: "en-US", rate: 0.82, pauseAfter: 160 }
     ]);
   }
 
-  function speakMissionIntro(missionNum, topicHe, isTreasure, firstWordEn, roundNum = 1, challengeType = "find", extraWordEn = null) {
-    let intro = "";
-    if (roundNum > 1) {
-      intro = `משימה חדשה מספר ${missionNum}! סבב ${roundNum} בנושא ${topicHe}, עם מילים חדשות!`;
-    } else if (isTreasure) {
-      intro = `משימת אוצר מספר ${missionNum}! נושא ${topicHe}!`;
-    } else {
-      intro = `משימה מספר ${missionNum}! נושא ${topicHe}!`;
-    }
-
-    const queue = [{ text: intro, lang: "he-IL", rate: 0.92, pauseAfter: 300 }];
-    if (firstWordEn) {
-      if (challengeType === "double" && extraWordEn) {
-        queue.push({ text: "משימה כפולה! מצא שתי תמונות:", lang: "he-IL", rate: 0.92, pauseAfter: 220 });
-        queue.push({ text: firstWordEn, lang: "en-US", rate: 0.72, pauseAfter: 220 });
-        queue.push({ text: "וגם", lang: "he-IL", rate: 0.94, pauseAfter: 200 });
-        queue.push({ text: extraWordEn, lang: "en-US", rate: 0.72, pauseAfter: 100 });
-      } else if (challengeType === "yesno") {
-        queue.push({ text: "נכון או לא נכון? האם זאת התמונה של:", lang: "he-IL", rate: 0.92, pauseAfter: 240 });
-        queue.push({ text: firstWordEn, lang: "en-US", rate: 0.72, pauseAfter: 100 });
-      } else {
-        queue.push({ text: "איפה התמונה של:", lang: "he-IL", rate: 0.92, pauseAfter: 240 });
-        queue.push({ text: firstWordEn, lang: "en-US", rate: 0.72, pauseAfter: 100 });
-      }
-    }
-    speakQueue(queue);
+  function speakDoublePrompt(enWord1, enWord2) {
+    const c1 = cleanIsolatedWord(enWord1);
+    const c2 = cleanIsolatedWord(enWord2);
+    speakQueue([
+      { text: "מצא את שתי התמונות", lang: "he-IL", rate: 0.94, pauseAfter: 280 },
+      { text: c1, lang: "en-US", rate: 0.82, pauseAfter: 280 },
+      { text: "וגם", lang: "he-IL", rate: 0.94, pauseAfter: 240 },
+      { text: c2, lang: "en-US", rate: 0.82, pauseAfter: 140 }
+    ]);
   }
 
-  function speakDoublePrompt(enWord1, enWord2) {
+  function speakDoubleNext(enWord) {
+    const cleanEn = cleanIsolatedWord(enWord);
     speakQueue([
-      { text: "מצא את שתי התמונות:", lang: "he-IL", rate: 0.92, pauseAfter: 220 },
-      { text: enWord1, lang: "en-US", rate: 0.72, pauseAfter: 220 },
-      { text: "וגם", lang: "he-IL", rate: 0.94, pauseAfter: 200 },
-      { text: enWord2, lang: "en-US", rate: 0.72, pauseAfter: 100 }
+      { text: "יפה! עכשיו מצא גם את", lang: "he-IL", rate: 0.94, pauseAfter: 280 },
+      { text: cleanEn, lang: "en-US", rate: 0.82, pauseAfter: 140 }
     ]);
   }
 
   function speakListeningSentence(enSentence) {
+    const clean = cleanSentence(enSentence);
     speakQueue([
-      { text: "הקשב באנגלית:", lang: "he-IL", rate: 0.92, pauseAfter: 260 },
-      { text: enSentence, lang: "en-US", rate: 0.72, pauseAfter: 240 },
-      { text: enSentence, lang: "en-US", rate: 0.76, pauseAfter: 100 }
+      { text: "הקשב באנגלית", lang: "he-IL", rate: 0.94, pauseAfter: 300 },
+      { text: clean, lang: "en-US", rate: 0.8, pauseAfter: 160 }
     ]);
   }
 
   // מקריא רק את האות והצליל הפותח שלה — בלי לגלות את המילה שהיא התשובה!
   function speakPhonicsPrompt(letter, heSound) {
+    const cleanLetter = cleanIsolatedWord(letter);
     const queue = [
-      { text: "איזו תמונה מתחילה באות:", lang: "he-IL", rate: 0.92, pauseAfter: 220 },
-      { text: letter, lang: "en-US", rate: 0.72, pauseAfter: 200 }
+      { text: "איזו תמונה מתחילה באות", lang: "he-IL", rate: 0.94, pauseAfter: 280 },
+      { text: cleanLetter, lang: "en-US", rate: 0.82, pauseAfter: 260 }
     ];
     if (heSound) {
-      queue.push({ text: heSound, lang: "he-IL", rate: 0.9, pauseAfter: 120 });
+      queue.push({ text: heSound, lang: "he-IL", rate: 0.92, pauseAfter: 140 });
     }
     speakQueue(queue);
   }
 
   function speakPhonicsSuccess(letter, enWord, heWord, onComplete) {
+    const cleanEn = cleanIsolatedWord(enWord);
+    const cleanLetter = cleanIsolatedWord(letter);
     speakQueue(
       [
-        { text: `כל הכבוד! זה ${heWord}!`, lang: "he-IL", rate: 0.95, pauseAfter: 200 },
-        { text: `${enWord}!`, lang: "en-US", rate: 0.74, pauseAfter: 180 },
-        { text: "מתחיל באות", lang: "he-IL", rate: 0.94, pauseAfter: 160 },
-        { text: letter, lang: "en-US", rate: 0.74, pauseAfter: 140 }
+        { text: `כל הכבוד! זה ${heWord}`, lang: "he-IL", rate: 0.95, pauseAfter: 240 },
+        { text: cleanEn, lang: "en-US", rate: 0.82, pauseAfter: 220 },
+        { text: "מתחיל באות", lang: "he-IL", rate: 0.94, pauseAfter: 200 },
+        { text: cleanLetter, lang: "en-US", rate: 0.82, pauseAfter: 160 }
       ],
       onComplete
     );
   }
 
   function speakYesNoEnglish(enWord) {
+    const cleanEn = cleanIsolatedWord(enWord);
     speakQueue([
-      { text: "הקשב! נכון או לא נכון?", lang: "he-IL", rate: 0.92, pauseAfter: 240 },
-      { text: `This is ${enWord}!`, lang: "en-US", rate: 0.74, pauseAfter: 120 }
+      { text: "נכון או לא נכון? האם זה", lang: "he-IL", rate: 0.94, pauseAfter: 300 },
+      { text: cleanEn, lang: "en-US", rate: 0.82, pauseAfter: 160 }
     ]);
   }
 
   function speakCustomIntroAndPrompt(introHe, promptItems) {
-    const queue = [{ text: introHe, lang: "he-IL", rate: 0.92, pauseAfter: 320 }].concat(promptItems || []);
+    const cleaned = (promptItems || []).map((item) => {
+      const isEn = (item.lang || "").toLowerCase().startsWith("en");
+      return {
+        ...item,
+        text: isEn ? cleanSentence(item.text) : item.text,
+        rate: item.rate || (isEn ? 0.82 : 0.94)
+      };
+    });
+    const queue = [{ text: introHe, lang: "he-IL", rate: 0.94, pauseAfter: 340 }].concat(cleaned);
     speakQueue(queue);
   }
 
-  function speakYesNoPrompt(enWord) {
-    speakYesNoEnglish(enWord);
-  }
-
   function speakQuizSuccess(enWord, heWord, onComplete) {
+    const cleanEn = cleanSentence(enWord);
     speakQueue(
       [
-        { text: `כל הכבוד! זה ${heWord}!`, lang: "he-IL", rate: 0.95, pauseAfter: 200 },
-        { text: enWord, lang: "en-US", rate: 0.74, pauseAfter: 150 }
+        { text: `כל הכבוד! זה ${heWord}`, lang: "he-IL", rate: 0.95, pauseAfter: 260 },
+        { text: cleanEn, lang: "en-US", rate: 0.82, pauseAfter: 180 }
       ],
       onComplete
     );
   }
 
   function speakQuizRetry(enWord) {
+    const cleanEn = cleanIsolatedWord(enWord);
     speakQueue([
-      { text: "כמעט! נסה שוב. איפה:", lang: "he-IL", rate: 0.92, pauseAfter: 240 },
-      { text: enWord, lang: "en-US", rate: 0.72, pauseAfter: 100 }
+      { text: "כמעט! נסה שוב, איפה", lang: "he-IL", rate: 0.94, pauseAfter: 280 },
+      { text: cleanEn, lang: "en-US", rate: 0.82, pauseAfter: 140 }
     ]);
   }
 
@@ -296,7 +330,7 @@
     const msg = hasNext
       ? `איזה אלוף! סיימת את משימה מספר ${missionNum}! עוברים עכשיו אוטומטית למשימה הבאה!`
       : `וואו! סיימת את כל המשימות! בוא נתחיל סיבוב אלופים חדש!`;
-    speakQueue([{ text: msg, lang: "he-IL", rate: 0.93, pauseAfter: 150 }], onComplete);
+    speakQueue([{ text: msg, lang: "he-IL", rate: 0.94, pauseAfter: 180 }], onComplete);
   }
 
   function setEnabled(val) {
@@ -312,6 +346,7 @@
     cancel,
     setEnabled,
     isEnabled,
+    cleanIsolatedWord,
     playPop,
     playSuccess,
     playTryAgain,
@@ -321,13 +356,13 @@
     speakWordPair,
     speakQuizPrompt,
     speakDoublePrompt,
-    speakYesNoPrompt,
+    speakDoubleNext,
+    speakYesNoPrompt: speakYesNoEnglish,
     speakListeningSentence,
     speakPhonicsPrompt,
     speakPhonicsSuccess,
     speakYesNoEnglish,
     speakCustomIntroAndPrompt,
-    speakMissionIntro,
     speakQuizSuccess,
     speakQuizRetry,
     speakMissionComplete

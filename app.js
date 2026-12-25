@@ -27,6 +27,7 @@
   let quizLocked = false;
   let toastTimer = null;
   let nextMissionTimer = null;
+  let lastReplayClickAt = 0;
 
   let editingProfileId = null;
   let selectedAvatar = Storage.AVATARS[0];
@@ -523,8 +524,7 @@
     if (currentChallenge.type === "listening" || currentChallenge.type === "combo") {
       if (announceIntro) {
         Speech.speakCustomIntroAndPrompt(introHe, [
-          { text: currentChallenge.enSentence, lang: "en-US", rate: 0.72, pauseAfter: 200 },
-          { text: currentChallenge.enSentence, lang: "en-US", rate: 0.76, pauseAfter: 100 }
+          { text: currentChallenge.enSentence, lang: "en-US", rate: 0.8, pauseAfter: 160 }
         ]);
       } else {
         Speech.speakListeningSentence(currentChallenge.enSentence);
@@ -535,11 +535,11 @@
     if (currentChallenge.type === "phonics") {
       if (announceIntro) {
         const promptItems = [
-          { text: "איזו תמונה מתחילה באות:", lang: "he-IL", rate: 0.92, pauseAfter: 220 },
-          { text: currentChallenge.letter, lang: "en-US", rate: 0.72, pauseAfter: 200 }
+          { text: "איזו תמונה מתחילה באות", lang: "he-IL", rate: 0.94, pauseAfter: 280 },
+          { text: currentChallenge.letter, lang: "en-US", rate: 0.82, pauseAfter: 240 }
         ];
         if (currentChallenge.heSound) {
-          promptItems.push({ text: currentChallenge.heSound, lang: "he-IL", rate: 0.9, pauseAfter: 120 });
+          promptItems.push({ text: currentChallenge.heSound, lang: "he-IL", rate: 0.92, pauseAfter: 140 });
         }
         Speech.speakCustomIntroAndPrompt(introHe, promptItems);
       } else {
@@ -552,7 +552,8 @@
       const t = currentChallenge.targets[0];
       if (announceIntro) {
         Speech.speakCustomIntroAndPrompt(introHe, [
-          { text: `This is ${t.en}!`, lang: "en-US", rate: 0.74, pauseAfter: 120 }
+          { text: "האם זה", lang: "he-IL", rate: 0.94, pauseAfter: 280 },
+          { text: t.en, lang: "en-US", rate: 0.82, pauseAfter: 160 }
         ]);
       } else {
         Speech.speakYesNoEnglish(t.en);
@@ -564,9 +565,9 @@
       const [t1, t2] = currentChallenge.targets;
       if (announceIntro) {
         Speech.speakCustomIntroAndPrompt(introHe, [
-          { text: t1.en, lang: "en-US", rate: 0.74, pauseAfter: 200 },
-          { text: "וגם", lang: "he-IL", rate: 0.94, pauseAfter: 180 },
-          { text: t2.en, lang: "en-US", rate: 0.74, pauseAfter: 100 }
+          { text: t1.en, lang: "en-US", rate: 0.82, pauseAfter: 260 },
+          { text: "וגם", lang: "he-IL", rate: 0.94, pauseAfter: 220 },
+          { text: t2.en, lang: "en-US", rate: 0.82, pauseAfter: 140 }
         ]);
       } else {
         Speech.speakDoublePrompt(t1.en, t2.en);
@@ -578,8 +579,8 @@
     const t = currentChallenge.targets[0];
     if (announceIntro) {
       Speech.speakCustomIntroAndPrompt(introHe, [
-        { text: "איפה התמונה של:", lang: "he-IL", rate: 0.92, pauseAfter: 220 },
-        { text: t.en, lang: "en-US", rate: 0.72, pauseAfter: 100 }
+        { text: "איפה התמונה של", lang: "he-IL", rate: 0.94, pauseAfter: 300 },
+        { text: t.en, lang: "en-US", rate: 0.82, pauseAfter: 160 }
       ]);
     } else {
       Speech.speakQuizPrompt(t.en);
@@ -969,10 +970,7 @@
         Speech.playPop();
         const remaining = currentChallenge.targets.find((t) => !currentChallenge.foundIds.includes(t.id));
         if (remaining) {
-          Speech.speakHebrew(`יפה! עכשיו מצא גם את`);
-          setTimeout(() => {
-            if (!quizLocked && activeMode === "mission") Speech.speakQuizPrompt(remaining.en);
-          }, 900);
+          Speech.speakDoubleNext(remaining.en);
         }
       }
     } else {
@@ -1415,7 +1413,21 @@
 
   quizReplayBtn.addEventListener("click", () => {
     Speech.playPop();
-    speakCurrentChallenge(false);
+    const now = Date.now();
+    const isQuickSecondTap = now - lastReplayClickAt < 3500;
+    lastReplayClickAt = now;
+
+    // בלחיצה שנייה מהירה על הרמקול במשימות מילה בודדת — משמיע אך ורק את המילה המבודדת באנגלית בצורה הכי ברורה!
+    if (
+      isQuickSecondTap &&
+      currentChallenge &&
+      (currentChallenge.type === "find" || currentChallenge.type === "yesno") &&
+      currentChallenge.targets[0]
+    ) {
+      Speech.speakEnglish(currentChallenge.targets[0].en);
+    } else {
+      speakCurrentChallenge(false);
+    }
   });
 
   if (phonicsRangeBtn) phonicsRangeBtn.addEventListener("click", openLetterRangeModal);
